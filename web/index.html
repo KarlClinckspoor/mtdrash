@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#111013">
+<title>Escape from Mt. Drash</title>
+<style>
+  :root {
+    --bg: #111013;
+    --panel: #1c1a20;
+    --line: #2e2b34;
+    --text: #e9e4da;
+    --muted: #9a93a3;
+    --accent: #f4c35a;
+    --key: #2a2730;
+    --key-down: #4a4552;
+    --radius: 12px;
+    --b: clamp(46px, calc((100vw - 72px) / 6.6), 62px);   /* touch button size */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-tap-highlight-color: transparent; }
+  body { display: flex; flex-direction: column; min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  header { display: flex; align-items: center; gap: 8px; padding: 10px 16px; }
+  header h1 { font-size: 15px; font-weight: 600; margin: 0 auto 0 0; letter-spacing: .02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  header h1 .sub { color: var(--muted); font-weight: 400; }
+  button { font: inherit; color: var(--text); background: var(--key); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: #4a4552; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  main { flex: 1; display: flex; align-items: center; justify-content: center; gap: 16px;
+    padding: 0 16px 16px; min-height: 0; }
+  .stage { position: relative; flex: 0 1 auto; display: flex; align-items: center; justify-content: center;
+    min-width: 0; min-height: 0; }
+  canvas#screen { display: block; image-rendering: pixelated; image-rendering: crisp-edges;
+    width: min(calc(100vw - 32px), calc((100dvh - 180px) * 600 / 464), 900px); height: auto;
+    aspect-ratio: 600 / 464; border-radius: 10px; background: #000;
+    box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(0,0,0,.45); }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px; background: rgba(10,9,12,.72); border-radius: 10px; border: 0;
+    color: var(--text); text-align: center; padding: 16px; }
+  .overlay[hidden] { display: none; }
+  .overlay .label { font-size: 22px; font-weight: 600; color: var(--accent); }
+  .overlay small { color: var(--muted); max-width: 34ch; }
+  #start[disabled] .label { color: var(--muted); }
+
+  .help { color: var(--muted); font-size: 13px; text-align: center; padding: 0 16px 14px; }
+  .help kbd { font: 12px ui-monospace, monospace; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 4px; padding: 1px 5px; color: var(--text); }
+
+  /* touch controls */
+  .pad, .actions { display: none; }
+  body.touch .help { display: none; }
+  body.touch .pad, body.touch .actions { display: grid; }
+  .pad { grid-template: repeat(3, var(--b)) / repeat(3, var(--b)); gap: 6px; }
+  .pad button:nth-child(1) { grid-area: 1 / 2; }
+  .pad button:nth-child(2) { grid-area: 2 / 1; }
+  .pad button:nth-child(3) { grid-area: 2 / 3; }
+  .pad button:nth-child(4) { grid-area: 3 / 2; }
+  .actions { grid-template-columns: repeat(3, var(--b)); grid-auto-rows: var(--b); gap: 6px; }
+  [data-key] { display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-radius: var(--radius); background: var(--key); font-weight: 600; font-size: 18px; padding: 0;
+    user-select: none; -webkit-user-select: none; touch-action: none; }
+  [data-key] small { font-size: 10px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+  [data-key].down { background: var(--key-down); transform: scale(.96); }
+  .actions .spell { color: #b9d7ff; }
+
+  /* portrait phones: screen on top, controls below */
+  @media (orientation: portrait) {
+    body.touch main { flex-direction: column; justify-content: flex-start; padding-top: 4px; }
+    body.touch .stage { margin-top: auto; }
+    body.touch .controls { display: flex; width: 100%; max-width: 460px; justify-content: space-between;
+      align-items: center; gap: 16px; margin-top: auto; padding: 12px 0 8px; }
+    body.touch canvas#screen { width: min(calc(100vw - 32px), 640px); }
+  }
+  /* landscape phones: controls either side */
+  @media (orientation: landscape) {
+    body.touch .controls { display: contents; }
+    body.touch .pad { order: -1; }
+    body.touch canvas#screen { width: min(calc(100vw - 440px), calc((100dvh - 70px) * 600 / 464)); }
+  }
+  .controls { display: contents; }
+
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; width: min(420px, calc(100vw - 32px)); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h2 { margin: 0 0 12px; font-size: 17px; }
+  dialog label { display: grid; gap: 4px; margin: 12px 0; }
+  dialog label.check { display: flex; align-items: flex-start; gap: 10px; }
+  dialog label span small { display: block; color: var(--muted); font-size: 12px; }
+  select { font: inherit; color: var(--text); background: var(--key); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 8px; }
+  dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 18px 0 0; }
+  dialog .note { color: var(--muted); font-size: 12px; margin: 0; }
+  @media (max-width: 480px) {
+    header { padding: 8px 12px; gap: 6px; }
+    header h1 .sub, header h1 .full { display: none; }
+    header button { padding: 5px 8px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="full">Escape from </span>Mt. Drash <span class="sub">· VIC-20, 1983</span></h1>
+  <button id="pause" aria-pressed="false">Pause</button>
+  <button id="mute" aria-pressed="false">Mute</button>
+  <button id="restart">Restart</button>
+  <button id="open-settings" aria-label="Settings">Settings</button>
+</header>
+
+<main>
+  <div class="stage">
+    <canvas id="screen" aria-label="Game screen"></canvas>
+    <button id="start" class="overlay" disabled>
+      <span class="label">Loading…</span>
+      <small>Sound starts with the game. Keys: Return or ↑ walk, ← → turn, ↓ or X turn around, B T S spells, Z X C fight.</small>
+    </button>
+    <button id="paused" class="overlay" hidden><span class="label">Paused</span><small>Tap or press P to resume</small></button>
+  </div>
+  <div class="controls">
+    <div class="pad" aria-label="Movement">
+      <button data-key="13" aria-label="Walk forward (Return)">▲<small>walk</small></button>
+      <button data-key="17" aria-label="Turn left (cursor down)">◀<small>left</small></button>
+      <button data-key="29" aria-label="Turn right (cursor right)">▶<small>right</small></button>
+      <button data-key="88" aria-label="Turn around (X)">▼<small>back</small></button>
+    </div>
+    <div class="actions" aria-label="Actions">
+      <button data-key="90" aria-label="Z: ready">Z<small>ready</small></button>
+      <button data-key="88" aria-label="X: counter-thrust">X<small>parry</small></button>
+      <button data-key="67" aria-label="C: thrust">C<small>thrust</small></button>
+      <button data-key="66" class="spell" aria-label="B: blast spell">B<small>blast</small></button>
+      <button data-key="84" class="spell" aria-label="T: teleport spell">T<small>teleport</small></button>
+      <button data-key="83" class="spell" aria-label="S: sleep spell">S<small>sleep</small></button>
+    </div>
+  </div>
+</main>
+<p class="help">
+  <kbd>Return</kbd>/<kbd>↑</kbd> walk · <kbd>←</kbd> <kbd>→</kbd> turn · <kbd>↓</kbd>/<kbd>X</kbd> turn around ·
+  <kbd>B</kbd> <kbd>T</kbd> <kbd>S</kbd> spells · in a fight <kbd>←</kbd> <kbd>→</kbd> step, <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> ready, parry, thrust ·
+  <kbd>P</kbd> pause · <kbd>M</kbd> mute
+</p>
+
+<dialog id="settings">
+  <form id="settings-form" method="dialog">
+    <h2>Settings</h2>
+    <label>Machine
+      <select id="opt-pal">
+        <option value="0">NTSC (1983 US release)</option>
+        <option value="1">PAL (BASIC about 8% faster, lower pitch)</option>
+      </select>
+    </label>
+    <label>Level time limit
+      <select id="opt-timer">
+        <option value="1">Original (about 3½ minutes)</option>
+        <option value="2">Twice as long</option>
+        <option value="3">Three times as long</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="opt-combat">
+      <span>Responsive combat<small>A key press ends the wait between combat moves, like the 2003 PC port. Makes fights easier.</small></span>
+    </label>
+    <label>On-screen controls
+      <select id="opt-controls">
+        <option value="auto">Automatic (touch screens)</option>
+        <option value="on">Always</option>
+        <option value="off">Never</option>
+      </select>
+    </label>
+    <p class="note">Changes apply right away. Use Restart for a clean game with the new settings.</p>
+    <menu><button value="cancel" formnovalidate>Cancel</button><button value="ok">Save</button></menu>
+  </form>
+</dialog>
+
+<script type="text/plain" id="vic-audio-src">/*VIC_AUDIO*/</script>
+<script>/*DRASH_CORE*/</script>
+<script>/*MAIN*/</script>
+</body>
+</html>

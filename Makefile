@@ -4,7 +4,7 @@ CFLAGS  ?= -std=c11 -O2 -Wall -Wextra
 PY      ?= .venv/bin/python
 CORE    := src/core/cbmfloat.c src/core/maze.c
 
-.PHONY: all test test-vice test-float test-screen test-maze test-logic test-timing test-music test-keyboard bot-games timing literals venv clean
+.PHONY: all test test-vice test-float test-screen test-maze test-logic test-timing test-music test-keyboard bot-games timing web serve test-web literals venv clean
 
 all: build/maze_check build/run_script
 
@@ -50,6 +50,39 @@ bot-games:
 # regenerate src/core/timing_table.h by profiling the original (slow: ~20 min)
 timing:
 	$(PY) tools/make_timing.py
+
+# ---- web front end (personal build: contains the game data) ----
+EMCC    ?= emcc
+NODE    ?= $(shell command -v node)
+WEBSRC  := src/web/api.c $(GAME)
+
+build/gen/chargen.h: tools/gen_chargen.py orig/rom/chargen-901460-03.bin
+	python3 -I tools/gen_chargen.py orig/rom/chargen-901460-03.bin $@
+
+build/web/drash_core.js: $(WEBSRC) src/core/*.h $(GEN) build/gen/chargen.h
+	@mkdir -p build/web
+	$(EMCC) -std=c11 -O2 -Wall -Wextra -Ibuild/gen $(WEBSRC) -o $@ \
+	  -sMODULARIZE=1 -sEXPORT_NAME=DrashCore -sENVIRONMENT=web -sSINGLE_FILE=1 \
+	  -sINITIAL_MEMORY=4194304 -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAPU32
+
+build/web/drash.html: build/web/drash_core.js web/index.html web/main.js web/vic-audio.js tools/build_web.py
+	python3 -I tools/build_web.py build/web/drash_core.js $@
+
+web: build/web/drash.html
+
+build/tick_dump: tests/tick_dump.c $(GAME) src/core/*.h $(GEN)
+	$(CC) $(CFLAGS) -Ibuild/gen -o $@ tests/tick_dump.c $(GAME)
+
+# the web build in headless Chromium: WASM = native core, synth pitch, music,
+# keys and touch buttons, phone layouts (screenshots in build/shots)
+test-web: web build/tick_dump
+	@mkdir -p build/shots
+	build/tick_dump 900 > build/tick900.txt
+	$(NODE) tests/web_check.mjs build/web/drash.html build/tick900.txt build/shots
+
+# serve the build locally: http://localhost:8020/drash.html
+serve: web
+	cd build/web && python3 -m http.server 8020
 
 venv:
 	python3 -m venv .venv && .venv/bin/pip install -q py65 numpy

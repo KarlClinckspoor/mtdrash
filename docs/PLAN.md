@@ -177,12 +177,19 @@ Verification against VICE (`make test-vice`):
 
 Behaviour noted while translating (also for the spec, Phase 3): from level 9 the monster loop skips both moving and saving positions, so monsters stand still and combat only starts when the player walks into one; combat speeds up with the level, because its delay loop is `900-CT*150` iterations (a single one from level 11).
 
-### Phase 5: Web front end (2–3 days)
-- WASM build (Emscripten `-O2 -sMODULARIZE -sASYNCIFY`, or the plain-clang fallback).
-- Canvas renderer with the VIC register effects, input mapping, the AudioWorklet synth.
-- Touch: on-screen D-pad plus Return, X, B, T, S, and Z/X/C in combat.
-- Pause, mute, restart, NTSC/PAL setting.
-- Optional settings, off by default: **responsive combat** (read input every frame, as in the PC port) and **longer timer** (a multiplier on the 101 timer units). Both live in the core as flags that tests can turn on and off. With both off, the golden tests must pass unchanged.
+### Phase 5: Web front end
+
+**Done (2026-11-26).** `make web` builds `build/web/drash.html`: one self-contained 98 KB file (core as single-file WASM, front end, synth, character set) that runs from disk or any web server. Personal build: it contains the game data and the VIC-20 character ROM, so it is not published.
+
+- **Core API** (`src/web/api.c`): reset, options, held key, run n jiffies, and pointers to screen, colour RAM, VIC registers, character set and the batch's sound-register writes (cycle offsets). After a reset the first batch also reports the sound registers, since the loader sets the volume without a write.
+- **Pacing:** no Asyncify needed. The page runs as many jiffies as are due against the audio clock (or `performance.now()` without audio), 80 ms ahead; a stall of more than 30 jiffies skips ahead instead of fast-forwarding.
+- **Renderer** (`web/main.js`): draws from the VIC registers, not a fixed grid: column and row counts, screen origin (the B-spell shake), border, background, auxiliary colour, inverse mode, multicolour characters (the exit tile), and garbage when the video matrix leaves RAM (the victory flash). NTSC palette from VICE. Pixels are drawn 3x2 for the VIC-20's 1.5:1 pixel shape.
+- **Sound** (`web/vic-audio.js`): own implementation of the VIC voices: counters reloaded from `(~reg & 127) << speed`, twisted-ring tone registers, LFSR noise, volume, output filters. Runs as an AudioWorklet (blob URL, then data URL); from `file://` where worklets can't load, the same class runs in a ScriptProcessorNode. Not modelled: the chip's non-linear volume curve.
+- **Input:** keyboard (Return/↑ walk, ← → turn, ↓/X turn around, B T S Z X C) and touch-first on-screen controls on touch devices. The core gets the held key and does the KERNAL repeat itself; a press is held at least 60 ms so a quick tap isn't missed between two keyboard scans.
+- **UI:** pause (also on tab switch), mute, restart, settings stored in `localStorage`: NTSC/PAL, level time ×1/×2/×3, responsive combat (a key ends the combat delay early), on-screen controls auto/on/off.
+- **Checks** (`make test-web`, headless Chromium): the WASM core equals the native core after 900 jiffies; synth pitch within 0.2% of `clock / (16 * reload)` on four voices; the game's music reaches the synth and is audible (a 25-second WAV is saved for listening); level 1 is reached in 14.2 s of real time, as on the VIC-20; keys and on-screen buttons reach the game; phone portrait and landscape fit without scrolling.
+
+Not done: an installable PWA (needs a server and a service worker; the single file already works offline).
 
 ### Phase 6: Verification (continuous; finish in about 2 days)
 See Section 6.

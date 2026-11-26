@@ -31,6 +31,9 @@ void m_init(machine *m)
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1B,
     };
     memcpy(m->vic, vic_init, sizeof vic_init);
+    m->cpu_hz = NTSC_CPU_HZ;
+    m->jiffy_cycles = NTSC_JIFFY_CYCLES;
+    m->timer_mult = 1;
     m->xmax = 10;
     m->delay = 10;
     m->kount = 4;
@@ -125,7 +128,7 @@ static void countdown(machine *m)             /* $3F9A */
             t |= 0x30;
         screen_poke(&m->scr, 0x10E4, (uint8_t)(t | 0x20));
     }
-    m->tm_prescale = 0x78;
+    m->tm_prescale = (uint16_t)(0x78 * (m->timer_mult ? m->timer_mult : 1));
 }
 
 /* ---- KERNAL IRQ: keyboard scan ($EB1E) ----------------------------------- */

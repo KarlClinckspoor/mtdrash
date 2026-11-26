@@ -12,11 +12,13 @@
 
 #define NTSC_CPU_HZ 1022727
 #define NTSC_JIFFY_CYCLES 17035      /* VIA timer latch $4289 + 2 */
+#define PAL_CPU_HZ 1108405
+#define PAL_JIFFY_CYCLES 18472       /* VIA timer latch $4826 + 2 */
 
 #define SND_EVENTS_MAX 4096
 
 typedef struct {
-    uint32_t cycle;                  /* machine cycle of the write */
+    uint64_t cycle;                  /* machine cycle of the write */
     uint8_t reg;                     /* 0..4 = $900A..$900E */
     uint8_t val;
 } snd_event;
@@ -31,7 +33,8 @@ typedef struct {
     uint16_t song_ptr;               /* operand of LDA at $3F4C ($3F4D/$3F4E) */
     uint8_t voice_cnt[3];            /* $3F5E-$3F60 */
     uint8_t colour_cnt;              /* $3F99 */
-    uint8_t tm, tm_prescale;         /* $3FE7, $3FE8 */
+    uint8_t tm;                      /* $3FE7 */
+    uint16_t tm_prescale;            /* $3FE8 (wider for the longer-timer option) */
     uint8_t digits[3];               /* $3FEC-$3FEE */
 
     /* KERNAL keyboard */
@@ -44,7 +47,12 @@ typedef struct {
     uint8_t key_down;                /* PETSCII of the key held now, 0 = none */
     uint32_t jiffies;                /* TI */
 
-    uint32_t cycle;                  /* machine time in CPU cycles */
+    uint64_t cycle;                  /* machine time in CPU cycles */
+    uint32_t cpu_hz, jiffy_cycles;   /* NTSC (default) or PAL */
+
+    /* optional settings, all off by default (the original game) */
+    uint8_t timer_mult;              /* countdown runs this many times slower */
+    uint8_t opt_fast_combat;         /* a key cuts the combat delay short */
     snd_event snd[SND_EVENTS_MAX];
     int nsnd;
 } machine;

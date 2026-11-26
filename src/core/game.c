@@ -1140,16 +1140,20 @@ void drash_tick(drash *g)
 {
     long irq = g->m.key_down ? T_IRQ_KEY : T_IRQ_IDLE;
     m_irq(&g->m);
-    g->budget += NTSC_JIFFY_CYCLES - irq;
+    g->budget += (long)g->m.jiffy_cycles - irq;
+    /* optional "responsive combat": a key press ends the delay loop of line
+     * 51175 early, so the next GET sees it (the PC port reads keys every frame) */
+    if (g->m.opt_fast_combat && g->line == 51180 && g->m.ndx > 0)
+        g->debt = 0;
     while (g->budget > 0 && !g->halted) {
         if (g->debt > 0) {
             long take = g->debt < g->budget ? g->debt : g->budget;
             g->debt -= take;
             g->budget -= take;
-            g->m.cycle += (uint32_t)take;
+            g->m.cycle += (uint64_t)take;
             continue;
         }
         drash_step(g);
     }
-    g->m.cycle += (uint32_t)irq;
+    g->m.cycle += (uint64_t)irq;
 }

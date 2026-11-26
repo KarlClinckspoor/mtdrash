@@ -45,6 +45,12 @@ Against the original running in VICE: maze generator (224 seeds), whole
 games (one scripted key per GET; random play and bot games through all 15
 levels), and timing. Needs `make bot-games` once. About 30 minutes.
 
+```bash
+make test-web
+```
+The web build in headless Chromium (needs Emscripten on the PATH:
+`source /opt/emsdk/emsdk_env.sh`).
+
 ## Status
 
 - Phase 4 (game core) is complete: the whole BASIC program, the screen
@@ -54,4 +60,8 @@ levels), and timing. Needs `make bot-games` once. About 30 minutes.
   colours, RNG state and variables at every checkpoint, and the timed core
   stays within 0.1% of the original over 28-minute bot games (0.4% for
   random play).
-- Next: Phase 5, the web front end.
+- Phase 5 (web front end) is complete: `make web` builds
+  `build/web/drash.html`, a single 98 KB file that plays the game in a
+  browser, offline, with keyboard or touch controls. Open it from disk, or
+  run `make serve` and open http://localhost:8020/drash.html. Personal use
+  only: it contains the game data.
