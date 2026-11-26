@@ -135,18 +135,23 @@ static int div3_int(drash *g, int v)                  /* INT(v/3) */
 
 static void run2(drash *g)                            /* RUN 2: CLR, restart */
 {
-    machine keep_m = g->m;
+    /* Clear every BASIC variable but keep the machine. The machine is cleared
+     * around, not copied: with its sound log it is about 64 KB, as big as the
+     * whole default stack of the WebAssembly build. */
     cbm_fp keep_fp = g->fp;
     uint32_t calls = g->get_calls;
     int (*hook)(drash *, int) = g->get_hook;
+    int stop = g->stop;
     long budget = g->budget, debt = g->debt;
-    memset(g, 0, sizeof *g);
+    char *base = (char *)g, *m0 = (char *)&g->m, *m1 = m0 + sizeof g->m;
+    memset(base, 0, (size_t)(m0 - base));
+    memset(m1, 0, (size_t)(base + sizeof *g - m1));
     g->debt = debt;
-    g->m = keep_m;
     g->fp = keep_fp;
     g->get_calls = calls;
     g->get_hook = hook;
     g->budget = budget;
+    g->stop = stop;
     g->c_s = -1;
     g->line = 2;                                       /* lines 2-60 are DATA */
 }
@@ -1145,7 +1150,7 @@ void drash_tick(drash *g)
      * 51175 early, so the next GET sees it (the PC port reads keys every frame) */
     if (g->m.opt_fast_combat && g->line == 51180 && g->m.ndx > 0)
         g->debt = 0;
-    while (g->budget > 0 && !g->halted) {
+    while (g->budget > 0 && !g->halted && !g->stop) {
         if (g->debt > 0) {
             long take = g->debt < g->budget ? g->debt : g->budget;
             g->debt -= take;

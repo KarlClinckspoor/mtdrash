@@ -162,9 +162,15 @@
         emuTime = target - jiffyS;
         due = 1;
       }
-      if (due > 0) {
-        const n = core._api_run(due);
-        if (node && n) {
+      if (due > 0 && replay && (replay.done || replay.ff)) {
+        // replay paused at its end, or fast-forwarding: no real-time pacing
+        if (replay.ff && !replay.done) fastForward();
+        emuTime += due * jiffyS;
+      } else if (due > 0) {
+        const fast = replay && replay.speed > 1;
+        const n = core._api_run(fast ? due * replay.speed : due);
+        if (replay && core._api_replay_done()) replayFinished();
+        if (node && n && !fast) {
           const p = core._api_sound() >> 2;  // struct of 8 bytes: u32 offset, reg, val
           const u32 = core.HEAPU32, u8 = core.HEAPU8, base8 = core._api_sound();
           const ev = new Array(n * 3);
@@ -179,7 +185,142 @@
       }
     }
     draw();
+    if (replay) updateReplayBar();
     requestAnimationFrame(tick);
+  }
+
+  // ---- replays of recorded games (debug mode) ---------------------------------------
+  // Each recording is one key per GET statement, as used by the VICE tests.
+  const recordings = (() => {
+    try { return JSON.parse(document.getElementById('replays').textContent); } catch (e) { return []; }
+  })();
+  let replay = null;          // { rec, speed, ff, done, level, lastStats }
+  const KEYNAMES = { 13: 'RETURN', 29: 'CRSR →', 17: 'CRSR ↓', 88: 'X', 66: 'B', 84: 'T', 83: 'S', 90: 'Z', 67: 'C' };
+
+  function resyncSound() {
+    // after fast play the synth missed writes: send the registers as they are now
+    if (!node) return;
+    const p = core._api_sound_regs();
+    const ev = [];
+    for (let r = 0; r < 5; r++) ev.push(0, r, core.HEAPU8[p + r]);
+    node.post({ type: 'reset' });
+    node.post({ type: 'events', base: now() + LATENCY, cpuHz: core._api_cpu_hz(), events: ev });
+    node.post({ type: 'gain', value: muted ? 0 : gainValue });
+  }
+
+  async function startReplay(rec) {
+    if (!core) return;
+    if (!running) await start();
+    const buf = core._api_replay_buffer() >> 2;
+    const n = Math.min(rec.keys.length, core._api_replay_max());
+    for (let i = 0; i < n; i++) core.HEAP32[buf + i] = rec.keys[i];
+    core._api_replay_start(n);
+    applyOptions();
+    replay = { rec, speed: 1, ff: false, done: false, level: 1, lastStats: 0 };
+    if (node) node.post({ type: 'reset' });
+    emuTime = now() + LATENCY;
+    held.length = 0;
+    setKey();
+    if (paused) togglePause();
+    document.body.classList.add('replay');
+    $('replay-bar').hidden = false;
+    $('rb-title').textContent = 'Replay · ' + rec.title;
+    $('rb-takeover').hidden = true;
+    $('rb-next').hidden = false;
+    setSpeed(1);
+  }
+
+  function stopReplay(takeOver) {
+    if (!replay) return;
+    if (takeOver) {
+      core._api_replay_continue();           // keep the game, hand it to the keyboard
+      resyncSound();
+      replay = null;
+      document.body.classList.remove('replay');
+      $('replay-bar').hidden = true;
+      emuTime = now() + LATENCY;
+    } else {
+      restart();
+    }
+  }
+
+  function setSpeed(s) {
+    if (!replay) return;
+    const was = replay.speed;
+    replay.speed = s;
+    for (const b of document.querySelectorAll('[data-speed]'))
+      b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === s));
+    if (node) node.post({ type: 'gain', value: muted || s > 1 ? 0 : gainValue });
+    if (s === 1 && was > 1) resyncSound();
+  }
+
+  function fastForward() {
+    // run until the level changes (or the replay ends), within ~12 ms per frame
+    const t0 = performance.now();
+    if (node) node.post({ type: 'gain', value: 0 });
+    while (performance.now() - t0 < 12) {
+      core._api_run(60);
+      if (core._api_replay_done()) { replayFinished(); break; }
+      if (core._api_level() !== replay.ffFrom) { replay.ff = false; break; }
+    }
+    if (!replay.ff && replay.speed === 1) resyncSound();
+    $('rb-next').disabled = replay.ff;
+  }
+
+  function replayFinished() {
+    replay.done = true;
+    replay.ff = false;
+    if (node) node.post({ type: 'gain', value: 0 });
+    $('rb-next').hidden = true;
+    $('rb-takeover').hidden = false;
+    $('rb-next').disabled = false;
+  }
+
+  function updateReplayBar() {
+    const t = performance.now();
+    if (t - replay.lastStats < 100) return;
+    replay.lastStats = t;
+    const pos = core._api_replay_pos(), len = core._api_replay_len();
+    const k = core._api_replay_last_key();
+    const key = k < 0 ? '—' : (KEYNAMES[k] || String.fromCharCode(k));
+    const status = replay.done ? 'finished: Take over to play on from here'
+      : replay.ff ? 'skipping to the next level…' : `${replay.speed}× speed`;
+    $('rb-stats').innerHTML =
+      `GET <b>${Math.min(pos, len)}</b> / ${len}   level <b>${core._api_level()}</b>   lives <b>${core._api_lives()}</b>\n` +
+      `line <b>${core._api_line()}</b>   last key <b>${key}</b>   ${status}`;
+  }
+
+  for (const b of document.querySelectorAll('[data-speed]'))
+    b.addEventListener('click', () => setSpeed(Number(b.dataset.speed)));
+  $('rb-next').addEventListener('click', () => {
+    if (!replay || replay.done) return;
+    replay.ff = true;
+    replay.ffFrom = core._api_level();
+    $('rb-next').disabled = true;
+  });
+  $('rb-stop').addEventListener('click', () => stopReplay(false));
+  $('rb-takeover').addEventListener('click', () => stopReplay(true));
+
+  if (recordings.length) {
+    const pick = $('replay-pick');
+    recordings.forEach((r, i) => {
+      const o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = r.title;
+      pick.appendChild(o);
+    });
+    const showDesc = () => {
+      const r = recordings[Number(pick.value)];
+      $('replay-desc').textContent = `${r.keys.length} keys: ${r.desc}.`;
+    };
+    pick.addEventListener('change', showDesc);
+    showDesc();
+    $('replay-watch').addEventListener('click', () => {
+      dlg.close();
+      startReplay(recordings[Number(pick.value)]);
+    });
+  } else {
+    $('replays-section').hidden = true;
   }
 
   // ---- renderer ------------------------------------------------------------------------
@@ -311,6 +452,12 @@
 
   function restart() {
     if (!core) return;
+    if (replay) {                            // leave replay mode
+      replay = null;
+      document.body.classList.remove('replay');
+      $('replay-bar').hidden = true;
+      if (node) node.post({ type: 'gain', value: muted ? 0 : gainValue });
+    }
     core._api_reset();
     applyOptions();
     if (node) node.post({ type: 'reset' });

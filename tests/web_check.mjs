@@ -156,5 +156,76 @@ for (const [name, opts] of [['phone-portrait', devices['Pixel 7']], ['phone-land
   await page.screenshot({ path: `${outDir}/${name}.png` });
   await ctx.close();
 }
+
+// 3. replays of the recorded test games: each ends exactly where the C core's
+//    run of the same recording ended (build/logic/<name>.c.json, last dump).
+//    The countdown digits and the exit tile's colour depend on real time and
+//    are masked, as in test_logic_vs_vice.py.
+{
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto(url);
+  await page.waitForFunction(() => window.__drash && window.__drash.core);
+  const recs = await page.evaluate(() => JSON.parse(document.getElementById('replays').textContent).map((r) => r.id));
+  ok('recorded games embedded', recs.length > 0, recs.join(' '));
+  const logicDir = path.join(path.dirname(nativeDump), 'logic');
+  for (const id of recs) {
+    const cPath = path.join(logicDir, `${id}.c.json`);
+    if (!fs.existsSync(cPath)) continue;
+    const cDumps = JSON.parse(fs.readFileSync(cPath, 'utf8'));
+    const want = cDumps[cDumps.length - 1];
+    const t0 = Date.now();
+    const got = await page.evaluate((id) => {
+      const c = window.__drash.core;
+      const rec = JSON.parse(document.getElementById('replays').textContent).find((r) => r.id === id);
+      const buf = c._api_replay_buffer() >> 2;
+      rec.keys.forEach((k, i) => { c.HEAP32[buf + i] = k; });
+      c._api_replay_start(rec.keys.length);
+      for (let i = 0; i < 2000000 && !c._api_replay_done(); i++) c._api_run(60);
+      const hex = (p, len) => Array.from(c.HEAPU8.subarray(p, p + len), (b) => b.toString(16).padStart(2, '0')).join('');
+      return { screen: hex(c._api_screen(), 506), colour: hex(c._api_colour(), 506), level: c._api_level(),
+               lives: c._api_lives(), pos: c._api_replay_pos(), done: c._api_replay_done() };
+    }, id);
+    const mask = (hex, cells) => hex.replace(/../g, (h, i) => (cells.includes(i / 2) ? '..' : h));
+    const sameScreen = mask(got.screen, [0xE3, 0xE4, 0xE5]) === mask(want.screen, [0xE3, 0xE4, 0xE5]);
+    const sameColour = mask(got.colour, [0x22]) === mask(want.color, [0x22]);
+    ok(`replay ${id}: ends on the same screen and colours as the test run`,
+       got.done && sameScreen && sameColour && got.level === want.vars.LV && got.lives === want.vars.P,
+       `level ${got.level}, lives ${got.lives}, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  }
+  await page.evaluate(() => window.__drash.core._api_reset());
+
+  // the UI: pick a game in Settings, watch, change speed, skip a level
+  await page.click('#open-settings');
+  await page.selectOption('#replay-pick', { index: recs.findIndex((r) => r.startsWith('bot2')) });
+  await page.click('#replay-watch');
+  await page.waitForFunction(() => !document.getElementById('replay-bar').hidden);
+  await page.waitForTimeout(3000);
+  const p1 = await page.evaluate(() => window.__drash.core._api_replay_pos());
+  await page.click('[data-speed="8"]');
+  await page.waitForFunction(() => window.__drash.core._api_level() >= 1 && window.__drash.core._api_line() >= 3000,
+    null, { timeout: 60000 });
+  const lv0 = await page.evaluate(() => window.__drash.core._api_level());
+  await page.click('#rb-next');
+  await page.waitForFunction((lv0) => window.__drash.core._api_level() !== lv0, lv0, { timeout: 60000 });
+  await page.waitForTimeout(2500);
+  const st = await page.evaluate(() => ({ pos: window.__drash.core._api_replay_pos(), lv: window.__drash.core._api_level(),
+    text: document.getElementById('rb-stats').textContent }));
+  ok('replay UI: watch, 8x speed, next level', st.pos > p1 && st.lv === lv0 + 1, `level ${lv0} -> ${st.lv}; ${st.text.replace(/\s+/g, ' ')}`);
+  await page.screenshot({ path: `${outDir}/replay-desktop.png` });
+  await page.close();
+
+  const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+  const phone = await ctx.newPage();
+  await phone.goto(url);
+  await phone.waitForFunction(() => window.__drash && window.__drash.core);
+  await phone.tap('#open-settings');
+  await phone.tap('#replay-watch');
+  await phone.waitForTimeout(16000);
+  const overflow = await phone.evaluate(() => document.documentElement.scrollWidth > window.innerWidth
+    || document.documentElement.scrollHeight > window.innerHeight + 1);
+  ok('replay on a phone: fits the screen', !overflow);
+  await phone.screenshot({ path: `${outDir}/replay-phone.png` });
+  await ctx.close();
+}
 await browser.close();
 process.exit(results.every(Boolean) ? 0 : 1);

@@ -189,6 +189,9 @@ Behaviour noted while translating (also for the spec, Phase 3): from level 9 the
 - **UI:** pause (also on tab switch), mute, restart, settings stored in `localStorage`: NTSC/PAL, level time ×1/×2/×3, responsive combat (a key ends the combat delay early), on-screen controls auto/on/off.
 - **Checks** (`make test-web`, headless Chromium): the WASM core equals the native core after 900 jiffies; synth pitch within 0.2% of `clock / (16 * reload)` on four voices; the game's music reaches the synth and is audible (a 25-second WAV is saved for listening); level 1 is reached in 14.2 s of real time, as on the VIC-20; keys and on-screen buttons reach the game; phone portrait and landscape fit without scrolling.
 
+- **Debug replays** (Settings → Recorded games): the games used by the VICE tests (random keys, a bot that fights at random, a bot that plays to win) are embedded at build time with a summary from their VICE runs. A replay feeds one recorded key to each GET, holding the countdown as the tests did, with a bar showing GET n/total, level, lives, BASIC line and last key, speeds 1×-8× (muted above 1×), skip to the next level, stop, and take over at the end. `make test-web` replays all eight in the browser and checks that each ends on the same screen, colours, level and lives as the C core's run in the VICE test.
+- **Bug found by the replays:** `RUN 2` (game over) copied the whole machine state, about 64 KB with its sound log, onto the stack. Natively that's harmless; in WebAssembly the default stack is 64 KB and the overflow silently overwrote static data. `run2()` now clears around the machine instead of copying it, and the WASM stack is 256 KB.
+
 Not done: an installable PWA (needs a server and a service worker; the single file already works offline).
 
 ### Phase 6: Verification (continuous; finish in about 2 days)

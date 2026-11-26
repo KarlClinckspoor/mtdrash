@@ -63,7 +63,7 @@ build/web/drash_core.js: $(WEBSRC) src/core/*.h $(GEN) build/gen/chargen.h
 	@mkdir -p build/web
 	$(EMCC) -std=c11 -O2 -Wall -Wextra -Ibuild/gen $(WEBSRC) -o $@ \
 	  -sMODULARIZE=1 -sEXPORT_NAME=DrashCore -sENVIRONMENT=web -sSINGLE_FILE=1 \
-	  -sINITIAL_MEMORY=4194304 -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAPU32
+	  -sINITIAL_MEMORY=4194304 -sSTACK_SIZE=262144 -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAPU32,HEAP32
 
 build/web/drash.html: build/web/drash_core.js web/index.html web/main.js web/vic-audio.js tools/build_web.py
 	python3 -I tools/build_web.py build/web/drash_core.js $@

@@ -65,3 +65,5 @@ The web build in headless Chromium (needs Emscripten on the PATH:
   browser, offline, with keyboard or touch controls. Open it from disk, or
   run `make serve` and open http://localhost:8020/drash.html. Personal use
   only: it contains the game data.
+- Debug mode: Settings → Recorded games replays the games used by the VICE
+  tests, with speed control, level skipping and a status bar.

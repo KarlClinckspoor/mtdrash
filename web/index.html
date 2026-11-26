@@ -35,8 +35,9 @@
 
   main { flex: 1; display: flex; align-items: center; justify-content: center; gap: 16px;
     padding: 0 16px 16px; min-height: 0; }
-  .stage { position: relative; flex: 0 1 auto; display: flex; align-items: center; justify-content: center;
-    min-width: 0; min-height: 0; }
+  .stage { flex: 0 1 auto; display: flex; flex-direction: column; align-items: stretch; justify-content: center;
+    gap: 10px; min-width: 0; min-height: 0; }
+  .screen-wrap { position: relative; }
   canvas#screen { display: block; image-rendering: pixelated; image-rendering: crisp-edges;
     width: min(calc(100vw - 32px), calc((100dvh - 180px) * 600 / 464), 900px); height: auto;
     aspect-ratio: 600 / 464; border-radius: 10px; background: #000;
@@ -48,6 +49,26 @@
   .overlay .label { font-size: 22px; font-weight: 600; color: var(--accent); }
   .overlay small { color: var(--muted); max-width: 34ch; }
   #start[disabled] .label { color: var(--muted); }
+
+  /* replay debug bar */
+  #replay-bar { display: grid; gap: 8px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  #replay-bar[hidden] { display: none; }
+  .rb-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rb-row strong { margin-right: auto; font-weight: 600; }
+  .rb-stats { color: var(--muted); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre-wrap; }
+  .rb-stats b { color: var(--text); font-weight: 600; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-right: auto; }
+  .seg button { border: 0; border-radius: 0; padding: 5px 11px; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #1a1408; font-weight: 600; }
+  #replay-bar button { font-size: 13px; }
+  body.replay .controls { display: none !important; }
+  body.replay .help { display: none; }
+  body.replay main { justify-content: center !important; }
+  body.replay .stage { margin: auto 0 !important; }
+  body.replay canvas#screen { width: min(calc(100vw - 32px), calc((100dvh - 240px) * 600 / 464), 900px) !important; }
 
   .help { color: var(--muted); font-size: 13px; text-align: center; padding: 0 16px 14px; }
   .help kbd { font: 12px ui-monospace, monospace; background: var(--panel); border: 1px solid var(--line);
@@ -97,6 +118,10 @@
     border-radius: 8px; padding: 6px 8px; }
   dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 18px 0 0; }
   dialog .note { color: var(--muted); font-size: 12px; margin: 0; }
+  dialog fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 16px 0 0; padding: 10px 12px 12px;
+    display: grid; gap: 8px; }
+  dialog legend { padding: 0 4px; font-weight: 600; }
+  dialog fieldset select { width: 100%; }
   @media (max-width: 480px) {
     header { padding: 8px 12px; gap: 6px; }
     header h1 .sub, header h1 .full { display: none; }
@@ -115,12 +140,31 @@
 
 <main>
   <div class="stage">
+   <div class="screen-wrap">
     <canvas id="screen" aria-label="Game screen"></canvas>
     <button id="start" class="overlay" disabled>
       <span class="label">Loading…</span>
       <small>Sound starts with the game. Keys: Return or ↑ walk, ← → turn, ↓ or X turn around, B T S spells, Z X C fight.</small>
     </button>
     <button id="paused" class="overlay" hidden><span class="label">Paused</span><small>Tap or press P to resume</small></button>
+   </div>
+   <section id="replay-bar" hidden aria-label="Replay of a recorded game">
+     <div class="rb-row">
+       <strong id="rb-title">Replay</strong>
+       <button type="button" id="rb-stop">Stop</button>
+     </div>
+     <div class="rb-stats" id="rb-stats" aria-live="off"></div>
+     <div class="rb-row">
+       <div class="seg" role="group" aria-label="Speed">
+         <button type="button" data-speed="1" aria-pressed="true">1×</button>
+         <button type="button" data-speed="2" aria-pressed="false">2×</button>
+         <button type="button" data-speed="4" aria-pressed="false">4×</button>
+         <button type="button" data-speed="8" aria-pressed="false">8×</button>
+       </div>
+       <button type="button" id="rb-next">Next level ⏭</button>
+       <button type="button" id="rb-takeover" hidden>Take over</button>
+     </div>
+   </section>
   </div>
   <div class="controls">
     <div class="pad" aria-label="Movement">
@@ -172,11 +216,19 @@
       </select>
     </label>
     <p class="note">Changes apply right away. Use Restart for a clean game with the new settings.</p>
+    <fieldset id="replays-section">
+      <legend>Recorded games (debug)</legend>
+      <p class="note">The games used to test this port against the original in VICE, one recorded key per GET statement. They replay exactly as recorded.</p>
+      <select id="replay-pick" aria-label="Recorded game"></select>
+      <p class="note" id="replay-desc"></p>
+      <button type="button" id="replay-watch">Watch</button>
+    </fieldset>
     <menu><button value="cancel" formnovalidate>Cancel</button><button value="ok">Save</button></menu>
   </form>
 </dialog>
 
 <script type="text/plain" id="vic-audio-src">/*VIC_AUDIO*/</script>
+<script type="application/json" id="replays">/*REPLAYS*/</script>
 <script>/*DRASH_CORE*/</script>
 <script>/*MAIN*/</script>
 </body>

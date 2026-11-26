@@ -11,6 +11,7 @@
 #include "chargen.h"
 
 static drash G;
+static int replay_active, replay_done;
 static int pal;
 static int timer_mult = 1;
 static int fast_combat;
@@ -36,6 +37,7 @@ EMSCRIPTEN_KEEPALIVE void api_reset(void)
 {
     drash_init(&G);
     apply_options();
+    replay_active = replay_done = 0;
     nsnd_out = 0;
     send_state = 1;             /* the loader set the volume without a write event */
     memcpy(reset_regs, &G.m.vic[0x0A], 5);
@@ -60,7 +62,7 @@ EMSCRIPTEN_KEEPALIVE int api_run(int n)
 {
     batch_start = G.m.cycle;
     G.m.nsnd = 0;
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < n && !G.stop; i++)
         drash_tick(&G);
     nsnd_out = 0;
     if (send_state) {                    /* registers as they were at reset */
@@ -90,3 +92,66 @@ EMSCRIPTEN_KEEPALIVE int api_cpu_hz(void) { return (int)G.m.cpu_hz; }
 EMSCRIPTEN_KEEPALIVE int api_jiffy_cycles(void) { return (int)G.m.jiffy_cycles; }
 EMSCRIPTEN_KEEPALIVE int api_line(void) { return G.line; }
 EMSCRIPTEN_KEEPALIVE int api_level(void) { return G.lv; }
+
+/* ---- replays of recorded games (debug mode) --------------------------------
+ * A recording is one key per GET statement (PETSCII, -1 = no key), the same
+ * format the VICE comparison tests use. The replay starts from power-on and
+ * feeds GET number n the n-th key, holding the countdown the way the tests
+ * did, so the game unfolds exactly as recorded. When the keys run out the
+ * program pauses; api_replay_continue() hands over to the keyboard. */
+
+#define REPLAY_MAX 8192
+static int32_t replay_keys[REPLAY_MAX];
+static int replay_len, replay_last = -1;
+
+static int replay_hook(drash *g, int line)
+{
+    (void)line;
+    int n = (int)g->get_calls - 1;
+    if (n >= replay_len) {
+        /* keys used up: this GET sees no key (the screen is exactly what the
+         * tests dumped here), then the program pauses until the hand-over */
+        replay_done = 1;
+        g->stop = 1;
+        g->get_hook = NULL;
+        g->m.ndx = 0;
+        return -2;
+    }
+    if (g->m.tm && g->m.tm < 60)
+        g->m.tm = 0x65;                      /* like the tests' --hold-timer */
+    replay_last = replay_keys[n];
+    if (replay_last < 0) {
+        g->m.ndx = 0;                        /* "" */
+        return -2;
+    }
+    return replay_last;
+}
+
+EMSCRIPTEN_KEEPALIVE int32_t *api_replay_buffer(void) { return replay_keys; }
+EMSCRIPTEN_KEEPALIVE int api_replay_max(void) { return REPLAY_MAX; }
+
+/* Reset and start replaying the first n keys of api_replay_buffer(). */
+EMSCRIPTEN_KEEPALIVE void api_replay_start(int n)
+{
+    api_reset();
+    replay_len = n < 0 ? 0 : n > REPLAY_MAX ? REPLAY_MAX : n;
+    replay_active = 1;
+    replay_done = 0;
+    replay_last = -1;
+    G.get_hook = replay_hook;
+}
+
+EMSCRIPTEN_KEEPALIVE void api_replay_continue(void)
+{
+    G.stop = 0;
+    G.budget = 0;
+    replay_active = 0;
+}
+
+EMSCRIPTEN_KEEPALIVE int api_replay_active(void) { return replay_active; }
+EMSCRIPTEN_KEEPALIVE int api_replay_done(void) { return replay_done; }
+EMSCRIPTEN_KEEPALIVE int api_replay_pos(void) { return (int)G.get_calls; }
+EMSCRIPTEN_KEEPALIVE int api_replay_len(void) { return replay_len; }
+EMSCRIPTEN_KEEPALIVE int api_replay_last_key(void) { return replay_last; }
+EMSCRIPTEN_KEEPALIVE int api_lives(void) { return G.p; }
+EMSCRIPTEN_KEEPALIVE const uint8_t *api_sound_regs(void) { return &G.m.vic[0x0A]; }

@@ -46,6 +46,7 @@ struct drash {
     long debt;                 /* cycles still owed by the last step */
     long budget;
     int halted;
+    int stop;                  /* tests/replays: pause the program before the next step */
     uint32_t get_calls;        /* GET statements executed (for tests) */
     int (*get_hook)(drash *g, int line);  /* tests: supply the key for a GET */
 #endif
