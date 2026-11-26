@@ -52,15 +52,17 @@
   const LATENCY = 0.08;
   const held = [];
 
+  const THEMES = ['petscii', 'datasette', 'breadbox'];
   const settings = loadSettings();
 
   function loadSettings() {
-    const d = { pal: 0, timer: 1, combat: 0, controls: 'auto', theme: 'modern' };
+    const d = { pal: 0, timer: 1, combat: 0, controls: 'auto', theme: 'petscii' };
+    let s = d;
     try {
-      return Object.assign(d, JSON.parse(localStorage.getItem('drash-settings') || '{}'));
-    } catch (e) {
-      return d;
-    }
+      s = Object.assign(d, JSON.parse(localStorage.getItem('drash-settings') || '{}'));
+    } catch (e) { /* storage unavailable */ }
+    if (!THEMES.includes(s.theme)) s.theme = 'petscii';   // earlier builds had other looks
+    return s;
   }
 
   function saveSettings() {
@@ -516,7 +518,7 @@
   applyControls();
 
   function applyTheme() {
-    document.documentElement.dataset.theme = settings.theme || 'modern';
+    document.documentElement.dataset.theme = THEMES.includes(settings.theme) ? settings.theme : 'petscii';
   }
   applyTheme();
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="modern">
+<html lang="en" data-theme="petscii">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -41,6 +41,7 @@
   .screen-wrap { position: relative; }
   .overlay { z-index: 3; }
   .counter { display: none; }
+  .legend { display: none; }
   canvas#screen { display: block; image-rendering: pixelated; image-rendering: crisp-edges;
     width: min(calc(100vw - 32px - 2 * var(--wrap-pad, 0px)), calc((100dvh - 180px) * 600 / 464), 900px); height: auto;
     aspect-ratio: 600 / 464; border-radius: 10px; background: #000;
@@ -117,6 +118,7 @@
   dialog label { display: grid; gap: 4px; margin: 12px 0; }
   dialog label.check { display: flex; align-items: flex-start; gap: 10px; }
   dialog label span small { display: block; color: var(--muted); font-size: 12px; }
+  dialog select { width: 100%; min-width: 0; max-width: 100%; }
   select { font: inherit; color: var(--text); background: var(--key); border: 1px solid var(--line);
     border-radius: 8px; padding: 6px 8px; }
   dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 18px 0 0; }
@@ -185,6 +187,10 @@
       <button data-key="66" class="spell" aria-label="B: blast spell">B<small>blast</small></button>
       <button data-key="84" class="spell" aria-label="T: teleport spell">T<small>teleport</small></button>
       <button data-key="83" class="spell" aria-label="S: sleep spell">S<small>sleep</small></button>
+      <div class="legend" aria-hidden="true">
+        <span><b>Z</b>Ready</span><span><b>X</b>Parry</span><span><b>C</b>Thrust</span>
+        <span><b class="spell">B</b>Blast</span><span><b class="spell">T</b>Teleport</span><span><b class="spell">S</b>Sleep</span>
+      </div>
     </div>
   </div>
 </main>
@@ -199,13 +205,13 @@
     <h2>Settings</h2>
     <label>Machine
       <select id="opt-pal">
-        <option value="0">NTSC (1983 US release)</option>
-        <option value="1">PAL (BASIC about 8% faster, lower pitch)</option>
+        <option value="0">NTSC (US, 1983)</option>
+        <option value="1">PAL (faster, lower pitch)</option>
       </select>
     </label>
     <label>Level time limit
       <select id="opt-timer">
-        <option value="1">Original (about 3½ minutes)</option>
+        <option value="1">Original (3.4 min)</option>
         <option value="2">Twice as long</option>
         <option value="3">Three times as long</option>
       </select>
@@ -215,16 +221,14 @@
     </label>
     <label>Look
       <select id="opt-theme">
-        <option value="modern">Modern (dark)</option>
-        <option value="breadbox">Breadbox: the VIC-20 case and keys</option>
-        <option value="petscii">PETSCII: the game's colours and font</option>
-        <option value="crt">CRT: the TV in a dark room</option>
-        <option value="datasette">Datasette: the tape deck</option>
+        <option value="petscii">PETSCII</option>
+        <option value="datasette">Datasette</option>
+        <option value="breadbox">Breadbox</option>
       </select>
     </label>
     <label>On-screen controls
       <select id="opt-controls">
-        <option value="auto">Automatic (touch screens)</option>
+        <option value="auto">Automatic</option>
         <option value="on">Always</option>
         <option value="off">Never</option>
       </select>

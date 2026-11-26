@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const [file, out] = process.argv.slice(2);
 const url = 'file://' + path.resolve(file);
-const THEMES = ['modern', 'breadbox', 'petscii', 'crt', 'datasette'];
+const THEMES = ['petscii', 'datasette', 'breadbox'];
 const browser = await chromium.launch();
 for (const [dev, opts] of [['desktop', { viewport: { width: 1280, height: 860 } }], ['phone', devices['Pixel 7']]]) {
   const ctx = await browser.newContext(opts);

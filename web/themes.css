@@ -1,6 +1,7 @@
 /*
- * UI themes. The base styles in index.html are the "modern" theme; each
- * block here restyles the same markup. Selected with <html data-theme=...>.
+ * UI themes: PETSCII (default), Datasette, Breadbox. Each block restyles the
+ * markup of index.html, whose base styles are the shared foundation.
+ * Selected with <html data-theme=...>.
  */
 
 /* ======================================================================
@@ -54,9 +55,10 @@
 [data-theme="breadbox"] .help kbd { background: #4a3428; color: #efe5cf; border-color: #2f2119; }
 [data-theme="breadbox"] select { background: #f3ecdb; color: var(--text); }
 
-/* ======================================================================
- * PETSCII: the game's own screens. Black, the in-game palette, square
- * reverse-video buttons, everything set in the VIC-20 character ROM font.
+/* ====================================================================== * PETSCII (default): the game's own screens. Black, the in-game palette,
+ * square reverse-video buttons, all text in the VIC-20 character ROM font.
+ * Text is never below 12 px (the font's 8 px is too small on phones);
+ * 16 px for headings and buttons.
  * ====================================================================== */
 [data-theme="petscii"] {
   --wrap-pad: 8px;
@@ -70,12 +72,12 @@
   --key-down: #333;
   --radius: 0;
 }
-[data-theme="petscii"] body { background: #000; font-family: "VIC", ui-monospace, monospace; font-size: 16px; line-height: 16px;
-  -webkit-font-smoothing: none; font-smooth: never; text-transform: uppercase; }
+[data-theme="petscii"] body { background: #000; font-family: "VIC", ui-monospace, monospace; font-size: 16px; line-height: 1.25;
+  -webkit-font-smoothing: none; text-transform: uppercase; }
 [data-theme="petscii"] button, [data-theme="petscii"] select, [data-theme="petscii"] input { font-family: "VIC", ui-monospace, monospace; }
 [data-theme="petscii"] header h1 { font-size: 16px; font-weight: 400; letter-spacing: 0; color: #fff; }
 [data-theme="petscii"] header h1 .sub { color: #ff3cc6; }
-[data-theme="petscii"] header button { border: 0; border-radius: 0; color: #000; font-size: 16px; line-height: 16px; padding: 8px 8px; }
+[data-theme="petscii"] header button { border: 0; border-radius: 0; color: #000; font-size: 16px; line-height: 16px; padding: 8px; }
 [data-theme="petscii"] #pause { background: #35f9f6; }
 [data-theme="petscii"] #mute { background: #fee963; }
 [data-theme="petscii"] #restart { background: #f91137; color: #fff; }
@@ -84,73 +86,56 @@
 [data-theme="petscii"] .screen-wrap { padding: 8px; background: #3ceda9; }
 [data-theme="petscii"] canvas#screen { border-radius: 0; box-shadow: none; }
 [data-theme="petscii"] .overlay { border-radius: 0; inset: 8px; background: rgba(0,0,0,.82); }
-[data-theme="petscii"] .overlay .label { font-size: 16px; font-weight: 400; color: #fee963; }
-[data-theme="petscii"] .overlay small { color: #35f9f6; font-size: 8px; line-height: 12px; }
-[data-theme="petscii"] [data-key] { border: 0; border-radius: 0; font-size: 16px; font-weight: 400; color: #000; }
-[data-theme="petscii"] [data-key] small { font-size: 8px; color: #000; opacity: .75; margin-top: 4px; }
+[data-theme="petscii"] .overlay .label { font-size: 24px; font-weight: 400; color: #fee963; }
+[data-theme="petscii"] .overlay small { color: #35f9f6; font-size: 12px; line-height: 18px; max-width: 30ch; }
+
+/* touch keys: a big letter or arrow; the meanings are in the legend */
+[data-theme="petscii"] [data-key] { border: 0; border-radius: 0; font-size: 24px; font-weight: 400; color: #000; }
+[data-theme="petscii"] [data-key] small { display: none; }
 [data-theme="petscii"] .pad [data-key] { background: #3ceda9; }
 [data-theme="petscii"] .actions [data-key] { background: #35f9f6; }
 [data-theme="petscii"] .actions .spell { background: #ff3cc6; color: #000; }
 [data-theme="petscii"] [data-key].down { background: #fff !important; }
-[data-theme="petscii"] .help { font-size: 8px; line-height: 16px; color: #35f9f6; }
-[data-theme="petscii"] .help kbd { font: 8px "VIC", monospace; background: #fff; color: #000; border: 0; border-radius: 0; padding: 0 2px; }
-[data-theme="petscii"] #replay-bar { border: 8px solid #f91137; border-radius: 0; background: #000; font-size: 8px; padding: 8px; }
-[data-theme="petscii"] .rb-row strong { font-weight: 400; font-size: 8px; color: #fee963; }
-[data-theme="petscii"] .rb-stats { font: 8px/16px "VIC", monospace; color: #35f9f6; }
+[data-theme="petscii"] .actions { grid-template-rows: var(--b) var(--b) auto; grid-auto-rows: auto; }
+[data-theme="petscii"] .legend { display: grid; grid-column: 1 / -1; gap: 4px; font-size: 12px; line-height: 14px;
+  color: #fff; margin-top: 4px; }
+[data-theme="petscii"] .legend b { font-weight: 400; color: #000; background: #35f9f6; padding: 0 3px; margin-right: 6px; }
+[data-theme="petscii"] .legend b.spell { background: #ff3cc6; }
+
+[data-theme="petscii"] .help { font-size: 12px; line-height: 20px; color: #35f9f6; }
+[data-theme="petscii"] .help kbd { font: 12px "VIC", monospace; background: #fff; color: #000; border: 0; border-radius: 0; padding: 0 3px; }
+
+/* replay bar */
+[data-theme="petscii"] #replay-bar { border: 8px solid #f91137; border-radius: 0; background: #000; font-size: 12px; padding: 10px; }
+[data-theme="petscii"] .rb-row strong { font-weight: 400; font-size: 12px; line-height: 16px; color: #fee963; }
+[data-theme="petscii"] .rb-stats { font: 12px/20px "VIC", monospace; color: #35f9f6; }
 [data-theme="petscii"] .rb-stats b { color: #fff; font-weight: 400; }
-[data-theme="petscii"] #replay-bar button { border: 0; border-radius: 0; font-size: 8px; background: #35f9f6; color: #000; padding: 6px 8px; }
+[data-theme="petscii"] #replay-bar button { border: 0; border-radius: 0; font-size: 12px; background: #35f9f6; color: #000; padding: 8px 10px; }
 [data-theme="petscii"] .seg { border: 0; border-radius: 0; gap: 4px; }
 [data-theme="petscii"] .seg button[aria-pressed="true"] { background: #fee963 !important; }
-[data-theme="petscii"] dialog { border: 8px solid #3ceda9; border-radius: 0; background: #000; font-size: 8px; line-height: 16px; }
-[data-theme="petscii"] dialog h2 { font-size: 16px; font-weight: 400; color: #fee963; }
-[data-theme="petscii"] dialog label span small, [data-theme="petscii"] dialog .note { font-size: 8px; color: #35f9f6; }
-[data-theme="petscii"] dialog fieldset { border: 2px solid #ff3cc6; border-radius: 0; }
-[data-theme="petscii"] dialog legend { font-weight: 400; color: #ff3cc6; }
-[data-theme="petscii"] select { border-radius: 0; background: #000; color: #fff; border: 2px solid #35f9f6; font-size: 8px; }
-[data-theme="petscii"] dialog button { border: 0; border-radius: 0; background: #35f9f6; color: #000; font-size: 8px; }
 
-/* ======================================================================
- * CRT: the family TV in a dark room. Rounded bezel, scanlines and a soft
- * glow on the picture, rubbery remote-control buttons.
- * ====================================================================== */
-[data-theme="crt"] {
-  --wrap-pad: 22px;
-  --bg: #0c0a09;
-  --panel: #1a1714;
-  --line: #2c2723;
-  --text: #e8dccb;
-  --muted: #8f8273;
-  --accent: #ffb347;
-  --key: #2a2521;
-  --key-down: #3b342e;
-  --radius: 16px;
-  --bezel: var(--wrap-pad);
+/* settings dialog */
+[data-theme="petscii"] dialog { border: 8px solid #3ceda9; border-radius: 0; background: #000; font-size: 12px; line-height: 18px; }
+[data-theme="petscii"] dialog h2 { font-size: 16px; font-weight: 400; color: #fee963; }
+[data-theme="petscii"] dialog label { font-size: 12px; }
+[data-theme="petscii"] dialog label span small, [data-theme="petscii"] dialog .note { font-size: 12px; line-height: 18px; color: #35f9f6; }
+[data-theme="petscii"] dialog fieldset { border: 2px solid #ff3cc6; border-radius: 0; }
+[data-theme="petscii"] dialog legend { font-weight: 400; font-size: 16px; color: #ff3cc6; }
+[data-theme="petscii"] select { border-radius: 0; background: #000; color: #fff; border: 2px solid #35f9f6; font-size: 12px; padding: 8px; }
+[data-theme="petscii"] select option { font-size: 16px; }
+[data-theme="petscii"] input[type="checkbox"] { width: 18px; height: 18px; accent-color: #3ceda9; }
+[data-theme="petscii"] dialog button { border: 0; border-radius: 0; background: #35f9f6; color: #000; font-size: 16px; padding: 8px 12px; }
+
+/* narrow phones: 12 px header without the title; SETTINGS reads MENU */
+@media (max-width: 480px) {
+  [data-theme="petscii"] header h1 { display: none; }
+  [data-theme="petscii"] header { justify-content: space-between; }
+  [data-theme="petscii"] header button { font-size: 12px; line-height: 12px; padding: 10px 8px; }
 }
-[data-theme="crt"] body { background: radial-gradient(ellipse at 50% 30%, #241d17 0%, #110e0c 55%, #070606 100%); }
-[data-theme="crt"] header h1 { font-weight: 500; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; color: #cdbfae; }
-[data-theme="crt"] header h1::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-  background: #ff5a36; box-shadow: 0 0 8px #ff5a36; margin-right: 10px; vertical-align: 1px; }
-[data-theme="crt"] header button { border-radius: 999px; background: #241f1b; border-color: #3a332d; color: #d8cbb9;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 2px 6px rgba(0,0,0,.5); }
-[data-theme="crt"] .screen-wrap { padding: var(--bezel); border-radius: 30px;
-  background: linear-gradient(160deg, #3a332d 0%, #1e1a17 45%, #141210 100%);
-  box-shadow: inset 0 2px 1px rgba(255,255,255,.08), inset 0 -3px 6px rgba(0,0,0,.6), 0 30px 60px rgba(0,0,0,.6); }
-[data-theme="crt"] canvas#screen { border-radius: 26px / 30px; box-shadow: 0 0 0 2px #0a0908, 0 0 26px rgba(120,255,210,.18);
-  filter: saturate(1.12) contrast(1.06) brightness(1.04); }
-/* scanlines, vignette and glass reflection over the picture */
-[data-theme="crt"] .screen-wrap::after { content: ""; position: absolute; inset: var(--bezel); border-radius: 26px / 30px;
-  pointer-events: none; z-index: 2;
-  background:
-    linear-gradient(140deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 32%),
-    radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.42) 100%),
-    repeating-linear-gradient(180deg, rgba(0,0,0,.26) 0 1px, rgba(0,0,0,0) 1px 3px); }
-[data-theme="crt"] .overlay { inset: var(--bezel); border-radius: 26px / 30px; }
-[data-theme="crt"] [data-key] { border-radius: 18px; background: linear-gradient(180deg, #312b26, #231f1b); border: 1px solid #3c352f;
-  color: #e8dccb; box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 4px 10px rgba(0,0,0,.55); }
-[data-theme="crt"] [data-key].down { background: #3b342e; }
-[data-theme="crt"] .actions .spell { color: #ffcf8a; }
-[data-theme="crt"] #replay-bar { background: rgba(26,23,20,.9); border-color: #2c2723; }
-[data-theme="crt"] .seg button[aria-pressed="true"] { background: #ffb347; color: #241805; }
+@media (max-width: 400px) {
+  [data-theme="petscii"] #open-settings { font-size: 0; }
+  [data-theme="petscii"] #open-settings::after { content: "MENU"; font-size: 12px; line-height: 12px; display: block; }
+}
 
 /* ======================================================================
  * Datasette: the tape deck the game shipped for. Piano-key transport
@@ -216,15 +201,4 @@
   [data-theme="datasette"] header button { min-width: 0; padding: 18px 7px 7px; font-size: 10px; }
   [data-theme="datasette"] header button::before { content: none !important; }
   [data-theme="datasette"] .counter span { width: 13px; height: 20px; font-size: 14px; line-height: 20px; }
-}
-
-/* PETSCII on narrow screens: the font's native 8 px, shorter captions */
-@media (max-width: 480px) {
-  [data-theme="petscii"] header button { font-size: 8px; line-height: 8px; padding: 8px 6px; }
-  [data-theme="petscii"] header h1 { font-size: 8px; }
-  [data-theme="petscii"] [data-key="84"] small { font-size: 0; }
-  [data-theme="petscii"] [data-key="84"] small::after { content: "TELE"; font-size: 8px; }
-  [data-theme="petscii"] [data-key="88"] small { font-size: 0; }
-  [data-theme="petscii"] .pad [data-key="88"] small::after { content: "BACK"; font-size: 8px; }
-  [data-theme="petscii"] .actions [data-key="88"] small::after { content: "PARRY"; font-size: 8px; }
 }
