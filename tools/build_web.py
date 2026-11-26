@@ -51,11 +51,20 @@ def recordings():
     return out
 
 
+def font_b64():
+    """The VIC-20 ROM font (build/gen/vicfont.woff) as base64, if built."""
+    import base64
+    path = os.path.join(ROOT, "build", "gen", "vicfont.woff")
+    return base64.b64encode(open(path, "rb").read()).decode() if os.path.exists(path) else ""
+
+
 def main(core_js, out):
     html = read("web", "index.html")
     recs = recordings()
     parts = {
         "/*REPLAYS*/": json.dumps(recs, separators=(",", ":")),
+        "/*THEMES*/": read("web", "themes.css"),
+        "/*VICFONT*/": font_b64(),
         "/*VIC_AUDIO*/": read("web", "vic-audio.js"),
         "/*DRASH_CORE*/": open(core_js, encoding="utf-8").read(),
         "/*MAIN*/": read("web", "main.js"),

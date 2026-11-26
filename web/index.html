@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="modern">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#111013">
 <title>Escape from Mt. Drash</title>
 <style>
+  @font-face { font-family: "VIC"; src: url(data:font/woff;base64,/*VICFONT*/) format("woff"); font-display: block; }
   :root {
     --bg: #111013;
     --panel: #1c1a20;
@@ -38,8 +39,10 @@
   .stage { flex: 0 1 auto; display: flex; flex-direction: column; align-items: stretch; justify-content: center;
     gap: 10px; min-width: 0; min-height: 0; }
   .screen-wrap { position: relative; }
+  .overlay { z-index: 3; }
+  .counter { display: none; }
   canvas#screen { display: block; image-rendering: pixelated; image-rendering: crisp-edges;
-    width: min(calc(100vw - 32px), calc((100dvh - 180px) * 600 / 464), 900px); height: auto;
+    width: min(calc(100vw - 32px - 2 * var(--wrap-pad, 0px)), calc((100dvh - 180px) * 600 / 464), 900px); height: auto;
     aspect-ratio: 600 / 464; border-radius: 10px; background: #000;
     box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(0,0,0,.45); }
   .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
@@ -68,7 +71,7 @@
   body.replay .help { display: none; }
   body.replay main { justify-content: center !important; }
   body.replay .stage { margin: auto 0 !important; }
-  body.replay canvas#screen { width: min(calc(100vw - 32px), calc((100dvh - 240px) * 600 / 464), 900px) !important; }
+  body.replay canvas#screen { width: min(calc(100vw - 32px - 2 * var(--wrap-pad, 0px)), calc((100dvh - 240px) * 600 / 464), 900px) !important; }
 
   .help { color: var(--muted); font-size: 13px; text-align: center; padding: 0 16px 14px; }
   .help kbd { font: 12px ui-monospace, monospace; background: var(--panel); border: 1px solid var(--line);
@@ -97,18 +100,18 @@
     body.touch .stage { margin-top: auto; }
     body.touch .controls { display: flex; width: 100%; max-width: 460px; justify-content: space-between;
       align-items: center; gap: 16px; margin-top: auto; padding: 12px 0 8px; }
-    body.touch canvas#screen { width: min(calc(100vw - 32px), 640px); }
+    body.touch canvas#screen { width: min(calc(100vw - 32px - 2 * var(--wrap-pad, 0px)), 640px); }
   }
   /* landscape phones: controls either side */
   @media (orientation: landscape) {
     body.touch .controls { display: contents; }
     body.touch .pad { order: -1; }
-    body.touch canvas#screen { width: min(calc(100vw - 440px), calc((100dvh - 70px) * 600 / 464)); }
+    body.touch canvas#screen { width: min(calc(100vw - 440px - 2 * var(--wrap-pad, 0px)), calc((100dvh - 70px) * 600 / 464)); }
   }
   .controls { display: contents; }
 
   dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
-    padding: 20px; width: min(420px, calc(100vw - 32px)); }
+    padding: 20px; width: min(420px, calc(100vw - 32px - 2 * var(--wrap-pad, 0px))); }
   dialog::backdrop { background: rgba(0,0,0,.6); }
   dialog h2 { margin: 0 0 12px; font-size: 17px; }
   dialog label { display: grid; gap: 4px; margin: 12px 0; }
@@ -128,10 +131,12 @@
     header button { padding: 5px 8px; font-size: 13px; }
   }
 </style>
+<style>/*THEMES*/</style>
 </head>
 <body>
 <header>
   <h1><span class="full">Escape from </span>Mt. Drash <span class="sub">· VIC-20, 1983</span></h1>
+  <div class="counter" id="counter" aria-label="Tape counter: time left"><span>1</span><span>0</span><span>1</span></div>
   <button id="pause" aria-pressed="false">Pause</button>
   <button id="mute" aria-pressed="false">Mute</button>
   <button id="restart">Restart</button>
@@ -207,6 +212,15 @@
     </label>
     <label class="check"><input type="checkbox" id="opt-combat">
       <span>Responsive combat<small>A key press ends the wait between combat moves, like the 2003 PC port. Makes fights easier.</small></span>
+    </label>
+    <label>Look
+      <select id="opt-theme">
+        <option value="modern">Modern (dark)</option>
+        <option value="breadbox">Breadbox: the VIC-20 case and keys</option>
+        <option value="petscii">PETSCII: the game's colours and font</option>
+        <option value="crt">CRT: the TV in a dark room</option>
+        <option value="datasette">Datasette: the tape deck</option>
+      </select>
     </label>
     <label>On-screen controls
       <select id="opt-controls">

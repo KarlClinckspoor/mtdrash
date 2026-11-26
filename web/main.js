@@ -55,7 +55,7 @@
   const settings = loadSettings();
 
   function loadSettings() {
-    const d = { pal: 0, timer: 1, combat: 0, controls: 'auto' };
+    const d = { pal: 0, timer: 1, combat: 0, controls: 'auto', theme: 'modern' };
     try {
       return Object.assign(d, JSON.parse(localStorage.getItem('drash-settings') || '{}'));
     } catch (e) {
@@ -186,6 +186,7 @@
     }
     draw();
     if (replay) updateReplayBar();
+    updateCounter();
     requestAnimationFrame(tick);
   }
 
@@ -491,6 +492,7 @@
     $('opt-timer').value = String(settings.timer);
     $('opt-combat').checked = !!settings.combat;
     $('opt-controls').value = settings.controls;
+    $('opt-theme').value = settings.theme;
     dlg.showModal();
   });
   $('settings-form').addEventListener('submit', (e) => {
@@ -499,9 +501,11 @@
     settings.timer = Number($('opt-timer').value);
     settings.combat = $('opt-combat').checked ? 1 : 0;
     settings.controls = $('opt-controls').value;
+    settings.theme = $('opt-theme').value;
     saveSettings();
     if (core) applyOptions();
     applyControls();
+    applyTheme();
   });
 
   function applyControls() {
@@ -510,6 +514,24 @@
     document.body.classList.toggle('touch', show);
   }
   applyControls();
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = settings.theme || 'modern';
+  }
+  applyTheme();
+
+  // Datasette theme: the tape counter shows the level's countdown, or the
+  // GET count while a recorded game plays
+  let counterShown = '';
+  function updateCounter() {
+    if (settings.theme !== 'datasette' || !core) return;
+    const v = replay ? core._api_replay_pos() % 1000 : core._api_timer();
+    const txt = String(v).padStart(3, '0');
+    if (txt === counterShown) return;
+    counterShown = txt;
+    const spans = $('counter').children;
+    for (let i = 0; i < 3; i++) spans[i].textContent = txt[i];
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && running && !paused) togglePause();
@@ -526,5 +548,6 @@
 
   // test hook (headless checks)
   window.__drash = { get core() { return core; }, start, press, release, get running() { return running; },
+    setTheme(t) { settings.theme = t; applyTheme(); counterShown = ''; },
     get audioKind() { return node ? node.kind : 'none'; }, get audioState() { return audio ? audio.state : 'none'; } };
 })();

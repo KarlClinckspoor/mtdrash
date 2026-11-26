@@ -155,3 +155,4 @@ EMSCRIPTEN_KEEPALIVE int api_replay_len(void) { return replay_len; }
 EMSCRIPTEN_KEEPALIVE int api_replay_last_key(void) { return replay_last; }
 EMSCRIPTEN_KEEPALIVE int api_lives(void) { return G.p; }
 EMSCRIPTEN_KEEPALIVE const uint8_t *api_sound_regs(void) { return &G.m.vic[0x0A]; }
+EMSCRIPTEN_KEEPALIVE int api_timer(void) { return G.m.tm; }

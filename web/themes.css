@@ -1,0 +1,230 @@
+/*
+ * UI themes. The base styles in index.html are the "modern" theme; each
+ * block here restyles the same markup. Selected with <html data-theme=...>.
+ */
+
+/* ======================================================================
+ * Breadbox: the VIC-20 itself. Cream case, dark-brown sculpted keycaps
+ * with cream legends, tan function keys for the system buttons.
+ * ====================================================================== */
+[data-theme="breadbox"] {
+  --wrap-pad: 14px;
+  --bg: #ddd3bb;
+  --panel: #e9e0c9;
+  --line: #bcae8f;
+  --text: #3a2a1f;
+  --muted: #7b6a55;
+  --accent: #c0612b;
+  --key: #4a3428;
+  --key-down: #2f2119;
+  --radius: 7px;
+}
+[data-theme="breadbox"] body {
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,.18) 0 2px, rgba(0,0,0,0) 2px 7px),
+    linear-gradient(180deg, #e4dbc4, #d3c8ad);
+}
+[data-theme="breadbox"] header h1 { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; }
+[data-theme="breadbox"] header h1 .sub { color: var(--muted); letter-spacing: .04em; text-transform: none; font-weight: 500; }
+/* system buttons: the tan function keys on the right of the keyboard */
+[data-theme="breadbox"] header button,
+[data-theme="breadbox"] #replay-bar button,
+[data-theme="breadbox"] dialog button {
+  background: linear-gradient(180deg, #d9b98d, #c29d6c); color: #3a2a1f; border: 0;
+  border-radius: 6px; font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: .06em;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.18), 0 2px 0 #8e714b, 0 3px 4px rgba(0,0,0,.25);
+}
+[data-theme="breadbox"] header button:active { transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,.3), 0 0 0 #8e714b; }
+/* the screen sits in a dark monitor surround */
+[data-theme="breadbox"] .screen-wrap { padding: 14px; background: linear-gradient(180deg, #34302c, #22201d);
+  border-radius: 18px; box-shadow: 0 2px 0 #a99a7b, 0 14px 30px rgba(60,40,20,.35); }
+[data-theme="breadbox"] canvas#screen { border-radius: 8px; box-shadow: none; }
+[data-theme="breadbox"] .overlay { border-radius: 8px; inset: 14px; }
+/* touch keys: sculpted brown keycaps */
+[data-theme="breadbox"] [data-key] {
+  background: radial-gradient(ellipse at 50% 35%, #5c4232 0%, #4a3428 60%, #3d2a20 100%);
+  color: #efe5cf; border: 0; border-radius: 8px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.12), inset 0 -4px 0 rgba(0,0,0,.35), 0 3px 0 #2a1c14, 0 5px 8px rgba(40,25,15,.35);
+}
+[data-theme="breadbox"] [data-key] small { color: #cbbd9f; }
+[data-theme="breadbox"] [data-key].down { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.08), 0 0 0 #2a1c14; }
+[data-theme="breadbox"] .actions .spell { color: #ffd59a; }
+[data-theme="breadbox"] #replay-bar, [data-theme="breadbox"] dialog { background: #ece4cf; border-color: var(--line); color: var(--text); }
+[data-theme="breadbox"] .seg button[aria-pressed="true"] { background: #4a3428; color: #efe5cf; }
+[data-theme="breadbox"] .help kbd { background: #4a3428; color: #efe5cf; border-color: #2f2119; }
+[data-theme="breadbox"] select { background: #f3ecdb; color: var(--text); }
+
+/* ======================================================================
+ * PETSCII: the game's own screens. Black, the in-game palette, square
+ * reverse-video buttons, everything set in the VIC-20 character ROM font.
+ * ====================================================================== */
+[data-theme="petscii"] {
+  --wrap-pad: 8px;
+  --bg: #000;
+  --panel: #000;
+  --line: #3ceda9;
+  --text: #ffffff;
+  --muted: #35f9f6;
+  --accent: #fee963;
+  --key: #000;
+  --key-down: #333;
+  --radius: 0;
+}
+[data-theme="petscii"] body { background: #000; font-family: "VIC", ui-monospace, monospace; font-size: 16px; line-height: 16px;
+  -webkit-font-smoothing: none; font-smooth: never; text-transform: uppercase; }
+[data-theme="petscii"] button, [data-theme="petscii"] select, [data-theme="petscii"] input { font-family: "VIC", ui-monospace, monospace; }
+[data-theme="petscii"] header h1 { font-size: 16px; font-weight: 400; letter-spacing: 0; color: #fff; }
+[data-theme="petscii"] header h1 .sub { color: #ff3cc6; }
+[data-theme="petscii"] header button { border: 0; border-radius: 0; color: #000; font-size: 16px; line-height: 16px; padding: 8px 8px; }
+[data-theme="petscii"] #pause { background: #35f9f6; }
+[data-theme="petscii"] #mute { background: #fee963; }
+[data-theme="petscii"] #restart { background: #f91137; color: #fff; }
+[data-theme="petscii"] #open-settings { background: #ff3cc6; }
+[data-theme="petscii"] header button:hover { outline: 2px solid #fff; outline-offset: 0; }
+[data-theme="petscii"] .screen-wrap { padding: 8px; background: #3ceda9; }
+[data-theme="petscii"] canvas#screen { border-radius: 0; box-shadow: none; }
+[data-theme="petscii"] .overlay { border-radius: 0; inset: 8px; background: rgba(0,0,0,.82); }
+[data-theme="petscii"] .overlay .label { font-size: 16px; font-weight: 400; color: #fee963; }
+[data-theme="petscii"] .overlay small { color: #35f9f6; font-size: 8px; line-height: 12px; }
+[data-theme="petscii"] [data-key] { border: 0; border-radius: 0; font-size: 16px; font-weight: 400; color: #000; }
+[data-theme="petscii"] [data-key] small { font-size: 8px; color: #000; opacity: .75; margin-top: 4px; }
+[data-theme="petscii"] .pad [data-key] { background: #3ceda9; }
+[data-theme="petscii"] .actions [data-key] { background: #35f9f6; }
+[data-theme="petscii"] .actions .spell { background: #ff3cc6; color: #000; }
+[data-theme="petscii"] [data-key].down { background: #fff !important; }
+[data-theme="petscii"] .help { font-size: 8px; line-height: 16px; color: #35f9f6; }
+[data-theme="petscii"] .help kbd { font: 8px "VIC", monospace; background: #fff; color: #000; border: 0; border-radius: 0; padding: 0 2px; }
+[data-theme="petscii"] #replay-bar { border: 8px solid #f91137; border-radius: 0; background: #000; font-size: 8px; padding: 8px; }
+[data-theme="petscii"] .rb-row strong { font-weight: 400; font-size: 8px; color: #fee963; }
+[data-theme="petscii"] .rb-stats { font: 8px/16px "VIC", monospace; color: #35f9f6; }
+[data-theme="petscii"] .rb-stats b { color: #fff; font-weight: 400; }
+[data-theme="petscii"] #replay-bar button { border: 0; border-radius: 0; font-size: 8px; background: #35f9f6; color: #000; padding: 6px 8px; }
+[data-theme="petscii"] .seg { border: 0; border-radius: 0; gap: 4px; }
+[data-theme="petscii"] .seg button[aria-pressed="true"] { background: #fee963 !important; }
+[data-theme="petscii"] dialog { border: 8px solid #3ceda9; border-radius: 0; background: #000; font-size: 8px; line-height: 16px; }
+[data-theme="petscii"] dialog h2 { font-size: 16px; font-weight: 400; color: #fee963; }
+[data-theme="petscii"] dialog label span small, [data-theme="petscii"] dialog .note { font-size: 8px; color: #35f9f6; }
+[data-theme="petscii"] dialog fieldset { border: 2px solid #ff3cc6; border-radius: 0; }
+[data-theme="petscii"] dialog legend { font-weight: 400; color: #ff3cc6; }
+[data-theme="petscii"] select { border-radius: 0; background: #000; color: #fff; border: 2px solid #35f9f6; font-size: 8px; }
+[data-theme="petscii"] dialog button { border: 0; border-radius: 0; background: #35f9f6; color: #000; font-size: 8px; }
+
+/* ======================================================================
+ * CRT: the family TV in a dark room. Rounded bezel, scanlines and a soft
+ * glow on the picture, rubbery remote-control buttons.
+ * ====================================================================== */
+[data-theme="crt"] {
+  --wrap-pad: 22px;
+  --bg: #0c0a09;
+  --panel: #1a1714;
+  --line: #2c2723;
+  --text: #e8dccb;
+  --muted: #8f8273;
+  --accent: #ffb347;
+  --key: #2a2521;
+  --key-down: #3b342e;
+  --radius: 16px;
+  --bezel: var(--wrap-pad);
+}
+[data-theme="crt"] body { background: radial-gradient(ellipse at 50% 30%, #241d17 0%, #110e0c 55%, #070606 100%); }
+[data-theme="crt"] header h1 { font-weight: 500; letter-spacing: .14em; text-transform: uppercase; font-size: 13px; color: #cdbfae; }
+[data-theme="crt"] header h1::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: #ff5a36; box-shadow: 0 0 8px #ff5a36; margin-right: 10px; vertical-align: 1px; }
+[data-theme="crt"] header button { border-radius: 999px; background: #241f1b; border-color: #3a332d; color: #d8cbb9;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 2px 6px rgba(0,0,0,.5); }
+[data-theme="crt"] .screen-wrap { padding: var(--bezel); border-radius: 30px;
+  background: linear-gradient(160deg, #3a332d 0%, #1e1a17 45%, #141210 100%);
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.08), inset 0 -3px 6px rgba(0,0,0,.6), 0 30px 60px rgba(0,0,0,.6); }
+[data-theme="crt"] canvas#screen { border-radius: 26px / 30px; box-shadow: 0 0 0 2px #0a0908, 0 0 26px rgba(120,255,210,.18);
+  filter: saturate(1.12) contrast(1.06) brightness(1.04); }
+/* scanlines, vignette and glass reflection over the picture */
+[data-theme="crt"] .screen-wrap::after { content: ""; position: absolute; inset: var(--bezel); border-radius: 26px / 30px;
+  pointer-events: none; z-index: 2;
+  background:
+    linear-gradient(140deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 32%),
+    radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 58%, rgba(0,0,0,.42) 100%),
+    repeating-linear-gradient(180deg, rgba(0,0,0,.26) 0 1px, rgba(0,0,0,0) 1px 3px); }
+[data-theme="crt"] .overlay { inset: var(--bezel); border-radius: 26px / 30px; }
+[data-theme="crt"] [data-key] { border-radius: 18px; background: linear-gradient(180deg, #312b26, #231f1b); border: 1px solid #3c352f;
+  color: #e8dccb; box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 4px 10px rgba(0,0,0,.55); }
+[data-theme="crt"] [data-key].down { background: #3b342e; }
+[data-theme="crt"] .actions .spell { color: #ffcf8a; }
+[data-theme="crt"] #replay-bar { background: rgba(26,23,20,.9); border-color: #2c2723; }
+[data-theme="crt"] .seg button[aria-pressed="true"] { background: #ffb347; color: #241805; }
+
+/* ======================================================================
+ * Datasette: the tape deck the game shipped for. Piano-key transport
+ * buttons and a mechanical tape counter that shows the level's countdown
+ * (or the GET count during a replay).
+ * ====================================================================== */
+[data-theme="datasette"] {
+  --wrap-pad: 12px;
+  --bg: #cfc7b3;
+  --panel: #dcd5c3;
+  --line: #a9a08b;
+  --text: #2b2924;
+  --muted: #6f685a;
+  --accent: #d6402b;
+  --key: #2f2f31;
+  --key-down: #1d1d1f;
+  --radius: 4px;
+}
+[data-theme="datasette"] body { background:
+  repeating-linear-gradient(90deg, rgba(0,0,0,.035) 0 1px, rgba(0,0,0,0) 1px 4px),
+  linear-gradient(180deg, #d8d0bc, #c6bea9); }
+[data-theme="datasette"] header { background: linear-gradient(180deg, #3a3a3d, #252527); padding: 10px 16px 0; align-items: stretch;
+  border-bottom: 3px solid #141415; }
+[data-theme="datasette"] header h1 { color: #e9e4d6; font-size: 13px; letter-spacing: .16em; text-transform: uppercase;
+  font-weight: 600; align-self: center; padding-bottom: 10px; }
+[data-theme="datasette"] header h1 .sub { color: #9a958a; }
+/* transport keys: tall piano keys hanging from the top edge */
+[data-theme="datasette"] header button { border: 0; border-radius: 0 0 5px 5px; min-width: 64px; padding: 22px 10px 8px;
+  background: linear-gradient(180deg, #4a4a4e 0%, #303033 70%, #26262a 100%); color: #f2efe6;
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  box-shadow: inset 1px 0 0 rgba(255,255,255,.08), inset -1px 0 0 rgba(0,0,0,.4), 0 4px 0 #141415; }
+[data-theme="datasette"] header button:active, [data-theme="datasette"] header button[aria-pressed="true"] {
+  transform: translateY(3px); box-shadow: inset 1px 0 0 rgba(255,255,255,.06), 0 1px 0 #141415; }
+[data-theme="datasette"] #pause::before { content: "■  "; }
+[data-theme="datasette"] #pause[aria-pressed="true"]::before { content: "▶  "; color: #9fe39a; }
+[data-theme="datasette"] #mute::before { content: "◉  "; }
+[data-theme="datasette"] #restart::before { content: "◀◀  "; }
+[data-theme="datasette"] #open-settings::before { content: "▲  "; }
+[data-theme="datasette"] #restart { color: #ffb4a6; }
+/* the three-digit tape counter */
+[data-theme="datasette"] .counter { display: flex; gap: 2px; align-self: center; margin: 0 10px 10px 0; padding: 4px 5px;
+  background: #111; border-radius: 4px; box-shadow: inset 0 2px 4px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.12); }
+[data-theme="datasette"] .counter span { display: block; width: 16px; height: 24px; font: 700 17px/24px ui-monospace, Menlo, monospace;
+  text-align: center; color: #f4f1e8; border-radius: 2px;
+  background: linear-gradient(180deg, #1b1b1b 0%, #3a3a3a 50%, #1b1b1b 100%); }
+[data-theme="datasette"] main { padding-top: 16px; }
+[data-theme="datasette"] .screen-wrap { padding: 12px; background: #2a2a2c; border-radius: 10px;
+  box-shadow: inset 0 0 0 2px #19191a, 0 3px 0 #9d947f, 0 12px 26px rgba(40,35,25,.3); }
+[data-theme="datasette"] canvas#screen { border-radius: 4px; box-shadow: none; }
+[data-theme="datasette"] .overlay { inset: 12px; border-radius: 4px; }
+[data-theme="datasette"] [data-key] { border: 0; border-radius: 3px 3px 8px 8px; color: #f2efe6;
+  background: linear-gradient(180deg, #46464a 0%, #2f2f32 75%, #252528 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 4px 0 #18181a, 0 6px 10px rgba(30,25,15,.3); }
+[data-theme="datasette"] [data-key] small { color: #b9b4a8; }
+[data-theme="datasette"] [data-key].down { transform: translateY(3px); box-shadow: 0 1px 0 #18181a; }
+[data-theme="datasette"] .actions .spell { color: #ffb4a6; }
+[data-theme="datasette"] #replay-bar, [data-theme="datasette"] dialog { background: #e6dfcd; border-color: var(--line); color: var(--text); }
+[data-theme="datasette"] #replay-bar button, [data-theme="datasette"] dialog button { background: #2f2f32; color: #f2efe6; border: 0; }
+[data-theme="datasette"] .seg button[aria-pressed="true"] { background: #d6402b; color: #fff; }
+[data-theme="datasette"] .help kbd { background: #2f2f32; color: #f2efe6; border-color: #1d1d1f; }
+[data-theme="datasette"] select { background: #f1ecdf; color: var(--text); }
+@media (max-width: 480px) {
+  [data-theme="datasette"] header button { min-width: 0; padding: 18px 7px 7px; font-size: 10px; }
+  [data-theme="datasette"] header button::before { content: none !important; }
+  [data-theme="datasette"] .counter span { width: 13px; height: 20px; font-size: 14px; line-height: 20px; }
+}
+
+/* PETSCII on narrow screens: the font's native 8 px, shorter captions */
+@media (max-width: 480px) {
+  [data-theme="petscii"] header button { font-size: 8px; line-height: 8px; padding: 8px 6px; }
+  [data-theme="petscii"] header h1 { font-size: 8px; }
+  [data-theme="petscii"] [data-key="84"] small { font-size: 0; }
+  [data-theme="petscii"] [data-key="84"] small::after { content: "TELE"; font-size: 8px; }
+  [data-theme="petscii"] [data-key="88"] small { font-size: 0; }
+  [data-theme="petscii"] .pad [data-key="88"] small::after { content: "BACK"; font-size: 8px; }
+  [data-theme="petscii"] .actions [data-key="88"] small::after { content: "PARRY"; font-size: 8px; }
+}

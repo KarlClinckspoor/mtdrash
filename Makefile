@@ -65,7 +65,10 @@ build/web/drash_core.js: $(WEBSRC) src/core/*.h $(GEN) build/gen/chargen.h
 	  -sMODULARIZE=1 -sEXPORT_NAME=DrashCore -sENVIRONMENT=web -sSINGLE_FILE=1 \
 	  -sINITIAL_MEMORY=4194304 -sSTACK_SIZE=262144 -sEXPORTED_RUNTIME_METHODS=HEAPU8,HEAPU32,HEAP32
 
-build/web/drash.html: build/web/drash_core.js web/index.html web/main.js web/vic-audio.js tools/build_web.py
+build/gen/vicfont.woff: tools/gen_vicfont.py orig/rom/chargen-901460-03.bin
+	$(PY) tools/gen_vicfont.py orig/rom/chargen-901460-03.bin $@
+
+build/web/drash.html: build/web/drash_core.js web/index.html web/main.js web/vic-audio.js web/themes.css build/gen/vicfont.woff tools/build_web.py
 	python3 -I tools/build_web.py build/web/drash_core.js $@
 
 web: build/web/drash.html
@@ -85,7 +88,7 @@ serve: web
 	cd build/web && python3 -m http.server 8020
 
 venv:
-	python3 -m venv .venv && .venv/bin/pip install -q py65 numpy
+	python3 -m venv .venv && .venv/bin/pip install -q py65 numpy fonttools
 
 literals:
 	$(PY) tools/gen_literals.py src/core/literals.h
