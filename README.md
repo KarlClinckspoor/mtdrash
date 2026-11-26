@@ -30,15 +30,28 @@ Tools: a C compiler, Python 3, VICE 3.x (`xvic`) with VIC-20 ROMs installed,
 make venv
 ```
 
+## Tests
+
 ```bash
 make test
 ```
+Fast checks of the models against the ROMs in py65: float routines, screen
+editor, music/countdown/exit colour, keyboard repeat. About 2 minutes.
+
+```bash
+make test-vice
+```
+Against the original running in VICE: maze generator (224 seeds), whole
+games (one scripted key per GET; random play and bot games through all 15
+levels), and timing. Needs `make bot-games` once. About 30 minutes.
 
 ## Status
 
-- Float model (`src/core/cbmfloat.c`): matches the BASIC ROM bit for bit in
-  1.12 million random cases across 14 routines (add, subtract, multiply,
-  divide, compare, INT, RND, rounding, int conversion).
-- Level generator (`src/core/maze.c`, BASIC lines 10000–10095 and 63000–63040):
-  identical to the original in VICE for the cold-boot seed and 224 random
-  seeds (maze, monster positions, and the RND seed afterwards).
+- Phase 4 (game core) is complete: the whole BASIC program, the screen
+  editor, the interrupt routine (music, countdown, exit colour) and the
+  keyboard are modelled and verified as described in `docs/PLAN.md`
+  Section 4. Games played in VICE and in the C core give identical screens,
+  colours, RNG state and variables at every checkpoint, and the timed core
+  stays within 0.1% of the original over 28-minute bot games (0.4% for
+  random play).
+- Next: Phase 5, the web front end.

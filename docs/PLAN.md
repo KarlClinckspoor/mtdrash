@@ -44,7 +44,7 @@ D64 contents:
 - **Turn structure:** monsters move once per player action (line 3100, after each redraw). The key-wait loop (line 30000) only polls `GET` and the timer. **There is no once-per-second monster clock.**
 - **Real-time parts:** the countdown timer (2.3), and the combat loop (lines 51010–51180). Combat runs one iteration per pass of BASIC plus a delay `FOR Z=1 TO 900-CT*150`, and reads at most one key per iteration. The PC port author describes the effect: the VIC "would only check for input once every second or so." This loop's speed sets combat difficulty.
 - **Maze:** depth-first carving on an 11×11 cell grid in `Z%(12,12)` (lines 10000–10095), with a quirk: `IF RND(1)>.8` restarts the scan. Level 15 is a fixed layout (lines 11000–11020). The exit is at (2,2). The player starts at (10,10). The generator always produces a connected maze, so a "solvable" property test checks nothing. Compare mazes against VICE instead.
-- **Level rules:** the map shows on levels 1–6. Monsters show on the map on levels 1–8. Levels 11 and up use only the 3D view. The compass shows below level 12. From level 5 two keys (♦, `Z%=3`) appear at (2,10) and (10,2): one is needed to open the exit on levels 5–12, both on levels 13–14. `CT=INT((LV+1)/2)`, and `FOR I=0 TO CT` places **CT+1 monsters** (two on level 1). Level music is `FL = ((LV-1) MOD 4) + 1`.
+- **Level rules:** the map shows on levels 1–6. Monsters show on the map on levels 1–8. Levels 11 and up use only the 3D view. The compass shows below level 12. From level 5 two keys (♦, `Z%=3`) appear at (2,10) and (10,2): one is needed to open the exit on levels 5–12, both on levels 13–14. `CT=INT((LV+1)/2)`, and `FOR I=0 TO CT` places **CT+1 monsters** (two on level 1). From level 9 monsters never move (`IF LV>8 THEN 3200` skips the move and the save). Level music is `FL = ((LV-1) MOD 4) + 1`.
 - **No score.** Rank is `INT((LV-1)/3)` into QWIMBY, CORPORAL, CADET, CAPTAIN, COLONEL, QUESTOR. Three lives (`P`). The game-over text is hard-coded as `YOU LOSE, CADET`.
 - **RNG:** only `RND(1)`, never seeded. Commodore BASIC loads a fixed seed from ROM at power-on, so the original is **deterministic from a cold boot**. `RUN2` after game over keeps the RNG state. Combat calls `RND` once per loop iteration, so the sequence depends on input timing.
 - **Quirks to keep:** the misplaced parentheses in line 51004 (centering the monster name), the text `YOU'VE DIED GNCE`, the teleport range `INT(RND(1)*3)*2+4`, `INT(RND(1)*5)*2+2`.
@@ -161,13 +161,21 @@ Done so far (2026-11-26):
 - `docs/spec.md` from 2.2 and 2.3, plus anything Phase 1 finds. Settle open points by experiment in VICE.
 
 ### Phase 4: Game core in C (4–5 days)
-1. ~~`RND` plus maze generation, tested against `Z%` dumps from VICE.~~ Done.
-2. Screen-editor `PRINT` emulation, tested against VICE screen dumps of the title and the level 1 view.
-3. Line-by-line translation with the blocking yields.
-4. Keyboard model: one-key buffer, repeat, flush.
-5. IRQ model: music, timer, exit color.
-6. Timing cost table from the Phase 0 measurements.
-7. Debug dump of screen and color memory for tests.
+**Done (2026-11-26).** What was built and how it is verified:
+
+1. `RND` and maze generation (`cbmfloat.c`, `maze.c`): see above.
+2. Screen editor (`screen.c`): models the KERNAL's screen output routine by routine (link table, wrap, scroll, colours, quote/insert mode). Fuzzed against the KERNAL in py65: 50,000 random byte sequences, all identical (`make test-screen`).
+3. Translation (`game.c`): one `case` per BASIC line, resume points inside lines with delay loops or GOSUBs, an explicit GOSUB stack, `RUN 2` as CLR + restart. No coroutines or Asyncify needed: GET never blocks, so the program is a sequence of steps, each charged in CPU cycles and paid off by `drash_tick()` (60 Hz) before the next one runs. Strings, DATA and DRASH1 come from the user's D64 at build time (`tools/extract_data.py` → `build/gen/drash_data.h`, never committed).
+4. Keyboard (`machine.c`): KERNAL key scan with the game's one-key buffer and repeat-all-keys settings. Matches the KERNAL in py65 jiffy for jiffy on 24 hold/release patterns (`make test-keyboard`). Held key: first character at once, first repeat after 19 jiffies, then every 4.
+5. Interrupt routine (`machine.c`): music player, countdown and exit-tile colour, reimplemented from the $3EF4 routine. All 8 songs (0–7) give the same sound-register writes jiffy by jiffy as DRASH1's own code in py65, and so do the countdown digits and exit colour over a full 101→0 countdown (`make test-music`).
+6. Timing (`timing.h`, generated `timing_table.h`): the original program is profiled on the real ROMs in py65 (`tools/profile_basic.py`, cycle-counted, over a million statement dispatches from bot and random games), and every statement in `game.c` is charged its measured cost (per IF outcome), plus per-character print costs fitted by least squares (about 400 cycles per printable character, 270–320 per cursor move). Interrupt cost measured separately: 400 cycles per jiffy idle, 1,780 with a key held. String garbage collection (about 47,000 cycles, rare) is not modelled yet.
+7. Test runners (`tests/run_script.c`, `harness/run_script.py`) dump screen, colour, RND seed, variables, `Z%` and monster positions as JSON; `tools/show_screen.py` prints a dump as text.
+
+Verification against VICE (`make test-vice`):
+- **Logic:** the same games played in VICE and in the C core, one scripted key per GET statement, give identical screen RAM, colour RAM, RND seed, variables, maze and monster positions at every checkpoint. Covered: random play with deaths and game-over, and three 1,500-key bot games that play through all 15 levels and win five times between them, so the win sequence is covered too.
+- **Timing:** the py65-measured costs made every game a constant 0.25% slower than VICE; after one calibration factor (`T_VICE_SCALE_DIV`), 27–29-minute bot games end within 0.01–0.08% of the original (at most 1.3 s), random play within 0.4%, and intervals between checkpoints within ±0.9% (±2.4% for random play).
+
+Behaviour noted while translating (also for the spec, Phase 3): from level 9 the monster loop skips both moving and saving positions, so monsters stand still and combat only starts when the player walks into one; combat speeds up with the level, because its delay loop is `900-CT*150` iterations (a single one from level 11).
 
 ### Phase 5: Web front end (2–3 days)
 - WASM build (Emscripten `-O2 -sMODULARIZE -sASYNCIFY`, or the plain-clang fallback).

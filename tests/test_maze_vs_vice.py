@@ -37,7 +37,7 @@ def main():
     rs = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 7)
     par = int(sys.argv[3]) if len(sys.argv) > 3 else 4
     os.makedirs(GOLDEN, exist_ok=True)
-    subprocess.check_call(["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-o", CHECK,
+    subprocess.check_call(["cc", "-std=c11", "-O2", "-Wall", "-Wextra", "-DDRASH_NO_MACHINE", "-o", CHECK,
                            os.path.join(ROOT, "tests", "maze_check.c"),
                            os.path.join(ROOT, "src", "core", "maze.c"),
                            os.path.join(ROOT, "src", "core", "cbmfloat.c")])
