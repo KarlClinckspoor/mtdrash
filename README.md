@@ -9,6 +9,7 @@ original running in VICE. Personal use only; see `docs/PLAN.md` Section 7.1.
 | Path | Content |
 |---|---|
 | `docs/PLAN.md` | Plan, findings, decisions |
+| `docs/MECHANICS.md` | How the game works: maze, monsters, combat, spells, music |
 | `src/core/` | Game core in C11 (no browser APIs) |
 | `harness/` | VICE automation: binary-monitor client, state dumps |
 | `tools/` | D64 extractor, BASIC detokenizer, 6502 disassembler, PRG unpacker, ROM oracle |
@@ -67,3 +68,5 @@ The web build in headless Chromium (needs Emscripten on the PATH:
   only: it contains the game data.
 - Debug mode: Settings → Recorded games replays the games used by the VICE
   tests, with speed control, level skipping and a status bar.
+- `make music` extracts the seven songs to `play/music` (MIDI, WAV, note
+  lists); see `docs/MECHANICS.md` Section 11 for what they are.

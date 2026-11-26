@@ -4,7 +4,7 @@ CFLAGS  ?= -std=c11 -O2 -Wall -Wextra
 PY      ?= .venv/bin/python
 CORE    := src/core/cbmfloat.c src/core/maze.c
 
-.PHONY: all test test-vice test-float test-screen test-maze test-logic test-timing test-music test-keyboard bot-games timing web serve test-web literals venv clean
+.PHONY: all test test-vice test-float test-screen test-maze test-logic test-timing test-music test-keyboard bot-games timing web serve test-web literals venv music clean
 
 all: build/maze_check build/run_script
 
@@ -86,6 +86,11 @@ test-web: web build/tick_dump
 # serve the build locally: http://localhost:8020/drash.html
 serve: web
 	cd build/web && python3 -m http.server 8020
+
+# the seven songs as MIDI, WAV and note lists in play/music (personal: game data)
+music:
+	python3 -I tools/extract_music.py orig/Escape_from_Mount_Drash.d64 play/music
+	$(NODE) tools/render_music.mjs play/music
 
 venv:
 	python3 -m venv .venv && .venv/bin/pip install -q py65 numpy fonttools
