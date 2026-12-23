@@ -1,8 +1,9 @@
-# Escape from Mt. Drash: WebAssembly port (personal build)
+# Escape from Mt. Drash: WebAssembly port
 
 A reimplementation of *Ultima: Escape from Mt. Drash* (VIC-20, Sierra On-Line 1983,
 Keith Zabalaoui), translated from the original BASIC and checked against the
-original running in VICE. Personal use only; see `docs/PLAN.md` Section 7.1.
+original running in VICE. An unofficial fan project, not affiliated with or
+endorsed by the rights holders; see `docs/PLAN.md` Section 7.1.
 
 ## Layout
 
@@ -52,6 +53,15 @@ make test-web
 The web build in headless Chromium (needs Emscripten on the PATH:
 `source /opt/emsdk/emsdk_env.sh`).
 
+## Publishing
+
+```bash
+make publish
+```
+Builds the page and copies it to `site/index.html`. Commit that file to `main`
+and `.github/workflows/pages.yml` deploys it to GitHub Pages (Settings →
+Pages → Source must be "GitHub Actions").
+
 ## Status
 
 - Phase 4 (game core) is complete: the whole BASIC program, the screen
@@ -64,8 +74,8 @@ The web build in headless Chromium (needs Emscripten on the PATH:
 - Phase 5 (web front end) is complete: `make web` builds
   `build/web/drash.html`, a single 98 KB file that plays the game in a
   browser, offline, with keyboard or touch controls. Open it from disk, or
-  run `make serve` and open http://localhost:8020/drash.html. Personal use
-  only: it contains the game data.
+  run `make serve` and open http://localhost:8020/drash.html. It
+  contains the game data.
 - Debug mode: Settings → Recorded games replays the games used by the VICE
   tests, with speed control, level skipping and a status bar.
 - `make music` extracts the seven songs to `play/music` (MIDI, WAV, note

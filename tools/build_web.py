@@ -1,6 +1,6 @@
 """Bundle the front end into one self-contained HTML file.
 Usage: python3 tools/build_web.py CORE_JS OUT_HTML
-The output contains the game data (via the core) and is for personal use only."""
+The output contains the game data (via the core)."""
 import glob
 import json
 import os

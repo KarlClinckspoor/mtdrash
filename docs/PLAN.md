@@ -10,7 +10,7 @@ Success criteria:
 - Same rules, same maze generator (levels 1–14 are random, level 15 is fixed), same timing feel, same music and sound effects.
 - Given the same RNG state and the same keys on the same jiffies, the port produces the same screen memory as the original in VICE.
 - Runs in current Chrome and Firefox, desktop and mobile. Touch-first on touch devices; the keyboard always works.
-- Personal use only: not published or publicly hosted (Section 7.1).
+- Originally for personal use only; published since 2026-12-23 (Section 7.1).
 - Verified against the original running in VICE (NTSC, 8K expansion). The 2003 PC port is not a reference, because it changes the rules (Section 2.4).
 
 ## 2. Source material and findings
@@ -179,7 +179,7 @@ Behaviour noted while translating (also for the spec, Phase 3): from level 9 the
 
 ### Phase 5: Web front end
 
-**Done (2026-11-26).** `make web` builds `build/web/drash.html`: one self-contained 98 KB file (core as single-file WASM, front end, synth, character set) that runs from disk or any web server. Personal build: it contains the game data and the VIC-20 character ROM, so it is not published.
+**Done (2026-11-26).** `make web` builds `build/web/drash.html`: one self-contained 98 KB file (core as single-file WASM, front end, synth, character set) that runs from disk or any web server. Personal build: it contains the game data and the VIC-20 character ROM, which are therefore published with it (Section 7.1).
 
 - **Core API** (`src/web/api.c`): reset, options, held key, run n jiffies, and pointers to screen, colour RAM, VIC registers, character set and the batch's sound-register writes (cycle offsets). After a reset the first batch also reports the sound registers, since the loader sets the volume without a write.
 - **Pacing:** no Asyncify needed. The page runs as many jiffies as are due against the audio clock (or `performance.now()` without audio), 80 ms ahead; a stall of more than 30 jiffies skips ahead instead of fast-forwarding.
@@ -200,7 +200,7 @@ Not done: an installable PWA (needs a server and a service worker; the single fi
 See Section 6.
 
 ### Phase 7: Packaging (1 day)
-- Static bundle (`index.html`, JS, `.wasm`) for personal use: served locally (`npx serve web/`) or installed as an offline PWA on your own devices. **Not on public GitHub Pages**: Pages sites are public even when the repo is private.
+- One self-contained page, served locally (`make serve`) or from GitHub Pages: `make publish` copies the build to `site/`, and `.github/workflows/pages.yml` deploys it.
 - The repo stays private. `orig/` is git-ignored. The build needs the user's own D64 in `orig/`.
 - README: history, credits (Keith Zabalaoui; Kasper Fauerby's 2003 port as prior work), how it was reverse engineered, licensing notes.
 
@@ -226,7 +226,7 @@ See Section 6.
 
 | Risk | Mitigation |
 |---|---|
-| Copyright: Sierra's rights are now held by Activision. The music, graphics strings and level logic are all Sierra's. | Decided: personal use only. Private repo, `orig/` git-ignored, data generated at build time, no public hosting. If public release is ever wanted, the extraction step can move into the browser (user supplies their own file), but the C translation of the BASIC is still a derivative work, so seek permission first. |
+| Copyright: Sierra's rights are now held by Activision. The music, graphics strings and level logic are all Sierra's. | Originally: personal use only, no public hosting. Changed 2026-12-23: the owner chose to publish the repo and the built page as is, accepting the risk of a takedown request; `orig/` stays git-ignored. To reduce the risk, the extraction step could move into the browser (user supplies their own file), but the C translation of the BASIC is still a derivative work, so permission would still be needed. |
 | The PC port is GPLv2. | Decided: reference only. All code is written fresh, so the license stays open. |
 | Only one dump of the original exists. | Accept it. The PRG and D64 match byte for byte. Note this in the README. |
 | Timing depends on BASIC speed. | Per-line cycle measurements from VICE (3.6). Keep the cost table configurable. |
@@ -237,7 +237,7 @@ See Section 6.
 
 | Question | Decision |
 |---|---|
-| Release and data | Personal use only. Data built in at build time from the owner's own copy in `orig/`; private repo; no public hosting. |
+| Release and data | Personal use only, private repo, no public hosting. **Superseded 2026-12-23:** public repo and GitHub Pages, with the data built in from the owner's own copy in `orig/`. |
 | Core language | C11 (labels and `goto` per BASIC line; Emscripten). |
 | 2003 PC port | Reference only; no code copied. |
 | Mobile input | Touch-first; keyboard always available. |

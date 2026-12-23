@@ -1,10 +1,10 @@
-# Escape from Mt. Drash port. Private, personal build: needs orig/ (see README).
+# Escape from Mt. Drash port. Building needs orig/ (see README).
 CC      ?= cc
 CFLAGS  ?= -std=c11 -O2 -Wall -Wextra
 PY      ?= .venv/bin/python
 CORE    := src/core/cbmfloat.c src/core/maze.c
 
-.PHONY: all test test-vice test-float test-screen test-maze test-logic test-timing test-music test-keyboard bot-games timing web serve test-web literals venv music clean
+.PHONY: all test test-vice test-float test-screen test-maze test-logic test-timing test-music test-keyboard bot-games timing web publish serve test-web literals venv music clean
 
 all: build/maze_check build/run_script
 
@@ -51,7 +51,7 @@ bot-games:
 timing:
 	$(PY) tools/make_timing.py
 
-# ---- web front end (personal build: contains the game data) ----
+# ---- web front end (the build contains the game data) ----
 EMCC    ?= emcc
 NODE    ?= $(shell command -v node)
 WEBSRC  := src/web/api.c $(GAME)
@@ -72,6 +72,11 @@ build/web/drash.html: build/web/drash_core.js web/index.html web/main.js web/vic
 	python3 -I tools/build_web.py build/web/drash_core.js $@
 
 web: build/web/drash.html
+
+# copy the build to site/, which GitHub Pages serves (commit it to deploy)
+publish: web
+	@mkdir -p site
+	cp build/web/drash.html site/index.html
 
 build/tick_dump: tests/tick_dump.c $(GAME) src/core/*.h $(GEN)
 	$(CC) $(CFLAGS) -Ibuild/gen -o $@ tests/tick_dump.c $(GAME)
